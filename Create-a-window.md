@@ -74,10 +74,10 @@ public:
         // a Rest::Timer, it can be used to get elapsed time, delta
         // time, step time and other time-related stuff
 		
-		// Here we check if a key was pressed once,
-		// in this case we check for Escape button,
-		// if so, we tell our app to close.
-        if (InputDevice->IsKeyDownHit(KeyCode::Escape))
+        // Here we check if a key was pressed once,
+        // in this case we check for Escape button,
+        // if so, we tell our app to close.
+        if (Activity->IsKeyDownHit(KeyCode_ESCAPE))
             Restate(ApplicationState_Terminated);
     }
     void Render(Timer* Time) override
@@ -178,7 +178,7 @@ int main()
     // initialize for us.
     Application::Desc Interface;
     // Use one single-threaded model
-    Interface.Threading = Rest::EventWorkflow_Singlethreaded;
+    Interface.Threading = EventWorkflow_Singlethreaded;
     // Search for resources in content directory that should be
     // located around executable
     Interface.Directory = "content";
