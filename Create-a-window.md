@@ -1,4 +1,7 @@
-# Quickstart
+# Requirements
++ **D3D11**
++ **OpenGL**
++ **SDL2**
 
 The following program shows how to open a window with content managment and graphics device support, this example includes additional info about events, logging and graphics:
 
