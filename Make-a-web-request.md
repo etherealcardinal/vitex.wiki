@@ -1,5 +1,5 @@
-# Make a web request
-+ **Requires OpenSSL**
+# Requirements
++ **OpenSSL**
 
 ## Blocking requests
 Following program shows how to make HTTP requests using blocking sockets:
