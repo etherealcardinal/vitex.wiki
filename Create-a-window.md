@@ -9,7 +9,7 @@ The following program shows how to open a window with content managment and grap
 // This header file automatically includes everything
 #include <tomahawk/tomahawk.h>
 
-// Just to for simplicity
+// Just for simplicity
 using namespace Tomahawk::Rest;
 using namespace Tomahawk::Audio;
 using namespace Tomahawk::Compute;
