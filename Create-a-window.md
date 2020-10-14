@@ -228,7 +228,7 @@ int main()
     App->Run(&Interface);
     // As soon as we get Restate(ApplicationState_Terminated)
     // we will get here, so we will release our resources
-    delete App;
+    App->Release();
     
     // At this stage we are dead, so we are just releasing static stuff
     // that Tomahawk allocated at Initialize function. Note: Assimp will
