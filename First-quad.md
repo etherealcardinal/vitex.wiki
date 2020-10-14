@@ -123,7 +123,7 @@ int main()
         // Run...
         Application* App = new MyApp(&Init);
         App->Run(&Init);
-        delete App;
+        App->Release();
     }
     // Deinit
     Tomahawk::Uninitialize();
