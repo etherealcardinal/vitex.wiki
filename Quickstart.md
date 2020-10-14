@@ -4,7 +4,7 @@ This program shows how to make a hello world app:
 // This header file automatically includes everything
 #include <tomahawk/tomahawk.h>
 
-// Just to for simplicity
+// Just for simplicity
 using namespace Tomahawk::Rest;
 
 int main()
