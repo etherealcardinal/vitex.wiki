@@ -8,7 +8,7 @@ Following program shows how to make HTTP requests using blocking sockets:
 #include <tomahawk/tomahawk.h>
 #include <future>
 
-// Just to for simplicity
+// Just for simplicity
 using namespace Tomahawk::Rest;
 using namespace Tomahawk::Network;
 
@@ -78,7 +78,7 @@ int main()
             });
         });
 
-        // Hold execution just to results
+        // Hold execution just to see the results
         Console::Get()->Read(1);
 
         // Releasing the console
@@ -102,7 +102,7 @@ This example is a bit complex because async request managment is not as simple a
 #include <tomahawk/tomahawk.h>
 #include <future>
 
-// Just to for simplicity
+// Just for simplicity
 using namespace Tomahawk::Rest;
 using namespace Tomahawk::Network;
 
@@ -196,7 +196,7 @@ int main()
         while (!Finished)
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
-        // Hold execution just to results
+        // Hold execution just to see the results
         Console::Get()->Read(1);
 
         // Releasing the console
