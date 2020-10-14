@@ -30,13 +30,17 @@ int main()
 	
     // Release console, it will also clear
     // the singleton
-    delete Debug;
+    Debug->Release();
 
     // Tomahawk supports mixed reference counting,
     // this way you can simply release objects with
     // standard delete or you can use AddRef/Release,
-    // depends on you needs, so it is okay to:
-    //     Debug->Release();
+    // depends on your needs, so it is okay to:
+    //     delete Debug;
+    // I recommend you to use Release whenever it's
+    // possible, there are also TH_RELEASE and TH_CLEAR
+    // macros to safely release objects. TH_CLEAR also
+    // makes object nullptr.
     
     // Library deinitialization
     Tomahawk::Uninitialize();
