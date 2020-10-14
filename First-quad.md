@@ -11,7 +11,7 @@ This program will show how to create a simple quad using immediate mode renderin
 // This header file automatically includes everything
 #include <tomahawk/tomahawk.h>
 
-// Just to for simplicity
+// Just for simplicity
 using namespace Tomahawk::Rest;
 using namespace Tomahawk::Engine;
 using namespace Tomahawk::Graphics;
