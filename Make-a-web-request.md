@@ -82,10 +82,10 @@ int main()
         Console::Get()->Read(1);
 
         // Releasing the console
-        delete Console::Get();
+        Console::Get()->Release();
 
         // Releasing client
-        delete Client;
+        Client->Release();
     }
     // Library deinitialization
     Tomahawk::Uninitialize();
@@ -200,10 +200,10 @@ int main()
         Console::Get()->Read(1);
 
         // Releasing the console
-        delete Console::Get();
+        Console::Get()->Release();
 
         // Releasing client
-        delete Client;
+        Client->Release();
 
         // Awaiting for event handing thread
         Thread.join();
