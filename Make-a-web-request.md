@@ -194,7 +194,7 @@ int main()
 
         // Make CPU do fancy job while awaiting for finish
         while (!Finished)
-            std::this_thread::yield();
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
         // Hold execution just to results
         Console::Get()->Read(1);
