@@ -94,7 +94,7 @@ public:
                 break;
             case WindowState_Close:
                 // Close app at first request
-                Restate(ApplicationState_Terminated);
+                Stop();
                 break;
         }
     }
@@ -122,7 +122,7 @@ int main()
 
         // Run...
         Application* App = new MyApp(&Init);
-        App->Run(&Init);
+        App->Start(&Init);
         App->Release();
     }
     // Deinit
