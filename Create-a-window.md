@@ -55,13 +55,13 @@ public:
         // Using method Enqueue() we can tell engine to run some jobs
         // after initialization, it can also limit their frame rate to
         // some value. If something at this stage went wrong, we can
-        // destroy the app by calling Restate() with Engine::ApplicationState_Terminated
-        // there are also a few states, they are set automatically:
-        //     ApplicationState_Terminated: close app as soon as possible.
-        //     ApplicationState_Staging: resources are loading, don't update/render.
-        //     ApplicationState_Singlethreaded: single core processing.
-        //     ApplicationState_Multithreaded: parallel processing enabled.
+        // destroy the app by calling Stop()
         TH_INFO("[MyApp] loading some stuff...");
+
+        // Run a job. First Enqueue call runs a job that is called in
+        // the main thread. Next Enqueue call will run a new thread for
+        // selected method of Application class 
+        Enqueue<MyApp, &MyApp::Update>();
     }
     void ScriptHook(VMGlobal* Global) override
     {
@@ -71,7 +71,7 @@ public:
         // These interfaces are persistent for each Script::VMContext
         TH_INFO("[MyApp] registering my script API...");
     }
-    void Update(Timer* Time) override
+    void Update(Timer* Time)
     {
         // This method will be called every frame. You will get
         // a Rest::Timer, it can be used to get elapsed time, delta
@@ -81,7 +81,7 @@ public:
         // in this case we check for Escape button,
         // if so, we tell our app to close.
         if (Activity->IsKeyDownHit(KeyCode_ESCAPE))
-            Restate(ApplicationState_Terminated);
+            Stop();
     }
     void Render(Timer* Time) override
     {
@@ -152,7 +152,7 @@ public:
                 {
                     // if Yes button was selected we will close the app
                     if (Button == 2)
-                        Restate(ApplicationState_Terminated);
+                        Stop();
                 });
                 break;
             default:
@@ -225,8 +225,8 @@ int main()
     auto* App = new MyApp(&Interface);
     // Basic init done, now we will run the main loop
     // and start queued jobs
-    App->Run(&Interface);
-    // As soon as we get Restate(ApplicationState_Terminated)
+    App->Start(&Interface);
+    // As soon as we get Stop()
     // we will get here, so we will release our resources
     App->Release();
     
