@@ -8,11 +8,10 @@
 
 This program will show how to create a simple quad using immediate mode rendering:
 ```cpp
-// This header file automatically includes everything
 #include <tomahawk/tomahawk.h>
 
-// Just for simplicity
-using namespace Tomahawk::Rest;
+using namespace Tomahawk::Core;
+using namespace Tomahawk::Compute;
 using namespace Tomahawk::Engine;
 using namespace Tomahawk::Graphics;
 
@@ -26,6 +25,16 @@ public:
     }
     void Render(Timer* Time) override
     {
+        // Check if Escape was pressed to stop
+        // the application
+        if (Activity->IsKeyDownHit(KeyCode_ESCAPE))
+            Stop();
+
+        // Calculate some positions to animate the
+        // resulting quad because why not
+        float T = (float)Time->GetElapsedTime() * 0.001f;
+        float X = sin(T), Y = cos(T), Z = sin(T / 2.0f);
+
         // Clear background color to black
         Renderer->Clear(0.0f, 0.0f, 0.0f);
         // Clear depth buffer
@@ -36,6 +45,20 @@ public:
         // API, so it's relatively cheap to use them
         Renderer->Begin();
         {
+            // Set transformation matrix to
+            // change quad's position without
+            // directly affecting vertices,
+            // in this case, we set translation
+            // to X, Y, 0, scale to 0.5, 0.5, 0.5
+            // and rotation Z to Z. Matrices here
+            // are calculated as in DirectX, so
+            // multiplication order should be reversed
+            // compared to OpenGL
+            Renderer->Transform(
+                Matrix4x4::CreateTranslation(Vector3(X, Y)) *
+                Matrix4x4::CreateScale(0.5) *
+                Matrix4x4::CreateRotationZ(Z));
+
             // Emit a vertex, this system doesn't
             // use indices, so we have to make 6
             // vertices instead of 4
