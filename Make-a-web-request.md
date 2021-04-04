@@ -27,7 +27,8 @@ int main()
 
         // Create a client with 1000 ms read/write timeout
         HTTP::Client* Client = new HTTP::Client(1000);
-        // Connect to remote server with our hostname
+        // Connect to remote server with our hostname, second
+        // argument stands for async mode, we don't want that
         Client->Connect(&Address, false).Then<Async<HTTP::ResponseFrame*>>([=](int ErrorCode)
         {
             // HTTP::RequestFrame holds data about future
