@@ -16,7 +16,7 @@ int main()
     Tomahawk::Initialize(Tomahawk::TPreset_App, Tomahawk::TMem_Heap);
 
     // Get or create a console singleton
-    // you may just create a new Rest::Console,
+    // you may just create a new Core::Console,
     // but it is recommended to use a singleton
     Console* Debug = Console::Get();
 
