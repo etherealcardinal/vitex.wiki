@@ -4,23 +4,16 @@
 ## Blocking requests
 Following program shows how to make HTTP requests using blocking sockets:
 ```cpp
-// This header file automatically includes everything
 #include <tomahawk/tomahawk.h>
-#include <future>
 
-// Just for simplicity
-using namespace Tomahawk::Rest;
+using namespace Tomahawk::Core;
 using namespace Tomahawk::Network;
 
 int main()
 {
-    // Library initialization
     Tomahawk::Initialize();
     {
-        // Getting the console
         Console* Debug = Console::Get();
-
-        // Show console window
         Debug->Show();
 
         // Network::Host holds a readable address
@@ -32,57 +25,72 @@ int main()
         // Indicate that we want SSL support
         Address.Secure = true;
 
-        // HTTP::RequestFrame holds data about future
-        // requrest such as version, method, URI, headers,
-        // cookies, query and other
-        HTTP::RequestFrame Request;
-        // Copy wanted http version header
-        strcpy(Request.Version, "HTTP/1.1");
-        // Copy wanted http method
-        strcpy(Request.Method, "GET");
-        // Select needed route on remote server
-        Request.URI.assign("/posts/1");
-
         // Create a client with 1000 ms read/write timeout
         HTTP::Client* Client = new HTTP::Client(1000);
-
         // Connect to remote server with our hostname
-        Client->Connect(&Address, false, [&](SocketClient*, int)
+        Client->Connect(&Address, false).Then<Async<HTTP::ResponseFrame*>>([=](int ErrorCode)
         {
-            // We will receive self and integer error code, if any
+            // HTTP::RequestFrame holds data about future
+            // request such as version, method, URI, headers,
+            // cookies, query and other
+            HTTP::RequestFrame Request;
+            // Copy wanted http version header
+            strcpy(Request.Version, "HTTP/1.1");
+            // Copy wanted http method
+            strcpy(Request.Method, "GET");
+            // Select needed route on remote server
+            Request.URI.assign("/posts/1");
 
-            // Send request to remote server
-            Client->Send(&Request, [&](HTTP::Client*, HTTP::RequestFrame* Request, HTTP::ResponseFrame* Response)
+            // We will receive self and integer error code,
+            // if any. Now we send request to remote server
+            return Client->Send(&Request);
+        }).Then<Async<HTTP::ResponseFrame*>>([=](HTTP::ResponseFrame* Response)
+        {
+            if (Response->StatusCode <= 0)
             {
-                // At this stage HTTP::ResponseFrame will be filled
-                // with result of request, if StatusCode is less than
-                // or equals to zero, it means that we got error parsing
-                // or resolving response
-                if (Response->StatusCode > 0)
-                {
-                    // All ok, read data received with maximum limit of
-                    // 1024 * 64 bytes (64 KB)
-                    Client->Consume(1024 * 64, [=](HTTP::Client* Client, HTTP::RequestFrame* Request, HTTP::ResponseFrame* Response)
-                    {
-                        // Response->Buffer will be filled with content data,
-                        // it may be also empty
-                        Debug->WriteLine(Response->Buffer);
-                    });
-                }
-                else
-                {
-                    // So we got error sending request or receiving response
-                    // from remote server, we will also get logs fron TH about it
-                    Debug->WriteLine("response error: " + std::to_string(Response->StatusCode));
-                }
-            });
+                // So we got an error sending request or receiving response
+                // from remote server, we will also get the logs from TH about it
+                Debug->WriteLine("response error: " + std::to_string(Response->StatusCode));
+
+                // Set return value to nullptr to indicate some error
+                return Async<HTTP::ResponseFrame*>::Store(nullptr);
+            }
+
+            // All ok, read data received with maximum limit of
+            // 1024 * 64 bytes (64 KB)
+            return Client->Consume(1024 * 64);
+        }).Await([=](HTTP::ResponseFrame* Response)
+        {
+            // Response->Buffer will be filled with content data,
+            // it may be also empty
+            if (Response != nullptr)
+                Debug->WriteLine(std::string(Response->Buffer.data(), Response->Buffer.size()));
         });
 
+        // The concept of async/await is implemented
+        // here in such way that there are no exceptions
+        // which makes it hard to handle errors to be
+        // honest but keep in mind that this primitive
+        // was created to handle as much parallel executions
+        // as possible. Here we do some kind of chaining
+        // where first step is to connect to server,
+        // second is to send a request, third is to
+        // process the response and if all is ok then
+        // we go to step four where we write out the
+        // response to a console window. Another thing
+        // to mention is a Core::Schedule object which
+        // manages parallel execution and task processing
+        // if scheduler was created and is now executing,
+        // then any async object that was created will
+        // be processed in multithreaded environment.
+        // We can stop this by calling Sync(true) method
+        // on any Async object
+
         // Hold execution just to see the results
-        Console::Get()->Read(1);
+        Debug->Read(1);
 
         // Releasing the console
-        Console::Get()->Release();
+        Debug->Release();
 
         // Releasing client
         Client->Release();
@@ -98,117 +106,83 @@ int main()
 
 This example is a bit complex because async request managment is not as simple as blocking. Here we have a Multiplexer, it is used to process incoming sockets, if some non-blocking socket needs to read/write something and while this operation, it rejects, then it goes straight to Multiplexer which uses some of polling methods like select, poll/WSAPoll, kqueue, epoll or iocp. When Multiplexer receives a signal that informs about socket operation state, it notifies socket and make this operation, this goes until there are no more read/write requests from socket, if that happens Multiplexer just drops this socket. Management of async IO operations is based on callbacks, it's quite hard to make some complex logic out of it run smoothly, especially when debugging.
 ```cpp
-// This header file automatically includes everything
 #include <tomahawk/tomahawk.h>
 #include <future>
 
-// Just for simplicity
-using namespace Tomahawk::Rest;
+using namespace Tomahawk::Core;
 using namespace Tomahawk::Network;
-
-// To determine when to stop event handling
-static bool Finished = false;
 
 int main()
 {
-    // Library initialization
     Tomahawk::Initialize();
     {
-        // Getting the console
         Console* Debug = Console::Get();
-
-        // Show console window
         Debug->Show();
 
-        // Pushing new std::thread with Network::Multiplexer
-        auto Thread = std::thread([]()
-        {
-            // Create a Multiplexer to handle one event max
-            Multiplexer::Create(1);
+        // Here we acquire the scheduler,
+        // it is a singleton that will be
+        // created
+        Schedule* Queue = Schedule::Get();
 
-            // Dispatch events until finished
-            while (!Finished)
-                Multiplexer::Dispatch();
-        });
+        // Pushing new task with Network::Multiplexer
+        // to handle socket events, this function will
+        // create all the needed data to multiplexer and
+        // then shall put the sheduler task that will block
+        // one of available threads so we need to make at
+        // leask two workers
+        Multiplexer::Create(1, 1000);
 
-        // Network::Host holds a readable address
+        // Here we say that we want to
+        // start a scheduler in async mode
+        // meaning that we will create a
+        // single thread for scheduler and
+        // N threads (in this case 2) to
+        // process other tasks
+        Queue->Start(true, 2);
+
         Host Address;
-        // DNS hostname or ip-address
         Address.Hostname = "jsonplaceholder.typicode.com";
-        // Port, usually for https we use 443, for http 80
         Address.Port = 443;
-        // Indicate that we want SSL support
         Address.Secure = true;
 
-        // HTTP::RequestFrame holds data about future
-        // requrest such as version, method, URI, headers,
-        // cookies, query and other
-        HTTP::RequestFrame Request;
-        // Copy wanted http version header
-        strcpy(Request.Version, "HTTP/1.1");
-        // Copy wanted http method
-        strcpy(Request.Method, "GET");
-        // Select needed route on remote server
-        Request.URI.assign("/posts/1");
-
-        // Create a client with 1000 ms read/write timeout
         HTTP::Client* Client = new HTTP::Client(1000);
-
-        // Connect to remote server with our hostname
-        Client->Connect(&Address, true, [&](SocketClient*, int)
+        Client->Connect(&Address, true).Then<Async<HTTP::ResponseFrame*>>([=](int ErrorCode)
         {
-            // We will receive self and integer error code, if any
+            HTTP::RequestFrame Request;
+            strcpy(Request.Version, "HTTP/1.1");
+            strcpy(Request.Method, "GET");
+            Request.URI.assign("/posts/1");
 
-            // Send request to remote server
-            Client->Send(&Request, [&](HTTP::Client*, HTTP::RequestFrame* Request, HTTP::ResponseFrame* Response)
+            return Client->Send(&Request);
+        }).Then<Async<HTTP::ResponseFrame*>>([=](HTTP::ResponseFrame* Response)
+        {
+            if (Response->StatusCode <= 0)
             {
-                // At this stage HTTP::ResponseFrame will be filled
-                // with result of request, if StatusCode is less than
-                // or equals to zero, it means that we got error parsing
-                // or resolving response
-                if (Response->StatusCode > 0)
-                {
-                    // All ok, read data received with maximum limit of
-                    // 1024 * 64 bytes (64 KB)
-                    Client->Consume(1024 * 64, [=](HTTP::Client* Client, HTTP::RequestFrame* Request, HTTP::ResponseFrame* Response)
-                    {
-                        // Response->Buffer will be filled with content data,
-                        // it may be also empty
-                        Debug->WriteLine(Response->Buffer);
+                Debug->WriteLine("response error: " + std::to_string(Response->StatusCode));
+                return Async<HTTP::ResponseFrame*>::Store(nullptr);
+            }
 
-                        // Finish the request
-                        Finished = true;
-                    });
-                }
-                else
-                {
-                    // So we got error sending request or receiving response
-                    // from remote server, we will also get logs fron TH about it
-                    Debug->WriteLine("response error: " + std::to_string(Response->StatusCode));
+            return Client->Consume(1024 * 64);
+        }).Await([=](HTTP::ResponseFrame* Response)
+        {
+            if (Response != nullptr)
+                Debug->WriteLine(std::string(Response->Buffer.data(), Response->Buffer.size()));
 
-                    // Finish the request
-                    Finished = true;
-                }
-            });
+            // Stop scheduler to finish
+            // the application lifecycle
+            Queue->Stop();
         });
 
-        // Make CPU do fancy job while awaiting for finish
-        while (!Finished)
+        // Make CPU do fancy job while awaiting for scheduler
+        // to become inactive
+        while (Queue->IsActive())
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
-        // Hold execution just to see the results
-        Console::Get()->Read(1);
-
-        // Releasing the console
-        Console::Get()->Release();
-
-        // Releasing client
+        Debug->Read(1);
+        Debug->Release();
         Client->Release();
-
-        // Awaiting for event handing thread
-        Thread.join();
+        Queue->Release();
     }
-    // Library deinitialization
     Tomahawk::Uninitialize();
 
     return 0;
