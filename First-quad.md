@@ -126,7 +126,7 @@ public:
 int main()
 {
     // Init
-    Tomahawk::Initialize();
+    Tomahawk::Initialize(Tomahawk::TPreset_Game);
     {
         Application::Desc Init;
         // Disable VSync to see how it goes
