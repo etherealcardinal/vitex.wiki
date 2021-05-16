@@ -5,6 +5,7 @@
 + [First quad](https://github.com/romanpunia/tomahawk/wiki/First-quad)
 + [Make a web request](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-request)
 + [Coroutines](https://github.com/romanpunia/tomahawk/wiki/Coroutines)
++ [Async and await](https://github.com/romanpunia/tomahawk/wiki/Async-and-await)
 
 *More to come...*
 
