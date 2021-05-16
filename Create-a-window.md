@@ -180,7 +180,11 @@ int main()
     // located around executable
     Interface.Directory = "content";
     // How much thread workers do we want
-    Interface.Workers = 0;
+    Interface.Threads = 0;
+    // How much coroutines each thread worker can run
+    Interface.Coroutines = 16;
+    // How much memory we want to allocate for each coroutine (1 MB default)
+    Interface.Stack = 1024 * 1024;
     // Frame rate lock, zero means no lock
     Interface.Framerate = 0.0;
     // Delta time range max, delta time uses
