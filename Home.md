@@ -1,9 +1,10 @@
 # Tutorials
 
 + [Quickstart](https://github.com/romanpunia/tomahawk/wiki/Quickstart)
-+ [Make a web request](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-request)
 + [Create a window](https://github.com/romanpunia/tomahawk/wiki/Create-a-window)
 + [First quad](https://github.com/romanpunia/tomahawk/wiki/First-quad)
++ [Make a web request](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-request)
++ [Coroutines](https://github.com/romanpunia/tomahawk/wiki/Coroutines)
 
 *More to come...*
 
