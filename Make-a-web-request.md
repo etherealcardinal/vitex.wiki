@@ -128,9 +128,7 @@ int main()
         // Pushing new task with Network::Multiplexer
         // to handle socket events, this function will
         // create all the needed data to multiplexer and
-        // then shall put the sheduler task that will block
-        // one of available threads so we need to make at
-        // leask two workers
+        // then shall put the sheduler task
         Multiplexer::Create(1, 1000);
 
         // Here we say that we want to
