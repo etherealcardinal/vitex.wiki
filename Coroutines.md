@@ -13,7 +13,7 @@ int main()
         Console* Debug = Console::Get();
         Debug->Show();
         
-        // Create a Costate with default stack size of 1MB,
+        // Create a Costate with default stack size of 64KB,
         // we can use coroutines only from thread where Costate
         // was created, so if you want to use coroutines in
         // multithreaded environment, then you have to create
