@@ -187,3 +187,108 @@ int main()
     return 0;
 }
 ```
+
+## Non-blocking requests using coasync/coawait
+
+```cpp
+#include <tomahawk/tomahawk.h>
+#include <future>
+
+using namespace Tomahawk::Core;
+using namespace Tomahawk::Network;
+
+int main()
+{
+    Tomahawk::Initialize();
+    {
+        Console* Debug = Console::Get();
+        Debug->Show();
+
+        // Here we acquire the scheduler,
+        // it is a singleton that will be
+        // created
+        Schedule* Queue = Schedule::Get();
+
+        // Pushing new task with Network::Multiplexer
+        // to handle socket events, this function will
+        // create all the needed data to multiplexer and
+        // then shall put the sheduler task
+        Multiplexer::Create(256, 1000);
+
+        // Here we say that we want to
+        // start a scheduler in async mode
+        // meaning that we will create a
+        // single thread for scheduler and
+        // N threads (in this case 2) to
+        // process other tasks
+        Queue->Start(true, 2);
+
+        HTTP::Client* Client = new HTTP::Client(1000);
+        Coasync([Client, Queue, Debug]()
+        {
+            Host Address;
+            Address.Hostname = "jsonplaceholder.typicode.com";
+            Address.Port = 443;
+            Address.Secure = true;
+
+            int ErrorCode = Coawait(Client->Connect(&Address, true));
+            if (ErrorCode < 0)
+            {
+                Debug->WriteLine("connection error: " + std::to_string(ErrorCode));
+                Queue->Stop();
+                return; // Cannot establish connection, error out
+            }
+
+            // Here we will make 10 requests, if anything
+            // goes wrong we stop and print some non-informative
+            // error code
+            for (uint32_t i = 0; i < 10; i++)
+            {
+                HTTP::RequestFrame Request;
+                strcpy(Request.Version, "HTTP/1.1");
+                strcpy(Request.Method, "GET");
+                Request.URI.assign("/posts/" + std::to_string(i + 1));
+
+                HTTP::ResponseFrame* Response = Coawait(Client->Send(&Request));
+                if (Response->StatusCode <= 0)
+                {
+                    Debug->WriteLine("response error: " + std::to_string(Response->StatusCode));
+                    Queue->Stop();
+                    break;
+                }
+
+                Coawait(Client->Consume(1024 * 64));
+
+                // ContentState is filled after call to Consume,
+                // it contains load status such as loaded, not enough mem,
+                // saved/wants to be saved, and other errors and states
+                if (Request.ContentState == HTTP::Content_Corrupted)
+                {
+                    Debug->WriteLine("response error: corrupted response");
+                    Queue->Stop();
+                    break;
+                }
+
+                Debug->WriteLine("response from request #" + std::to_string(i));
+                Debug->WriteLine(std::string(Response->Buffer.data(), Response->Buffer.size()));
+                Cosleep(1000); // Sleep for 1000ms, this call performs timer-based sleep, not OS-based
+            }
+
+            Queue->Stop();
+        });
+
+        // Make CPU do fancy job while awaiting for scheduler
+        // to become inactive
+        while (Queue->IsActive())
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
+        Debug->Read(1);
+        Debug->Release();
+        Client->Release();
+        Queue->Release();
+    }
+    Tomahawk::Uninitialize();
+
+    return 0;
+}
+```
