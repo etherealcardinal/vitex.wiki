@@ -204,26 +204,13 @@ int main()
         Console* Debug = Console::Get();
         Debug->Show();
 
-        // Here we acquire the scheduler,
-        // it is a singleton that will be
-        // created
         Schedule* Queue = Schedule::Get();
-
-        // Pushing new task with Network::Multiplexer
-        // to handle socket events, this function will
-        // create all the needed data to multiplexer and
-        // then shall put the sheduler task
-        Multiplexer::Create(256, 1000);
-
-        // Here we say that we want to
-        // start a scheduler in async mode
-        // meaning that we will create a
-        // single thread for scheduler and
-        // N threads (in this case 2) to
-        // process other tasks
         Queue->Start(true, 2);
 
+        Multiplexer::Create(256, 1000);
+
         HTTP::Client* Client = new HTTP::Client(1000);
+        // Requesting async context
         Coasync([Client, Queue, Debug]()
         {
             Host Address;
@@ -231,6 +218,7 @@ int main()
             Address.Port = 443;
             Address.Secure = true;
 
+            // Awaiting for connection result
             int ErrorCode = Coawait(Client->Connect(&Address, true));
             if (ErrorCode < 0)
             {
@@ -277,8 +265,6 @@ int main()
             Queue->Stop();
         });
 
-        // Make CPU do fancy job while awaiting for scheduler
-        // to become inactive
         while (Queue->IsActive())
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
