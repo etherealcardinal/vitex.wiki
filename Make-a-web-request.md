@@ -189,6 +189,7 @@ int main()
 ```
 
 ## Non-blocking requests using coasync/coawait
+Here we can utilize some coroutines to make async operations work just like usual blocking code. We will request same site but this time there will be 10 requests in a row with 1 second timeout (otherwise website will reject requests)
 
 ```cpp
 #include <tomahawk/tomahawk.h>
