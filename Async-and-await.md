@@ -55,7 +55,7 @@ Async<bool> SetHash(const std::string& Value)
 
 int main()
 {
-    Tomahawk::Initialize(Tomahawk::TPreset_App, Tomahawk::TMem_Heap);
+    Tomahawk::Initialize(Tomahawk::TPreset_App);
     {
         // Show the Console
         Console* Debug = Console::Get();
