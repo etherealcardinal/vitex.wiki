@@ -160,7 +160,7 @@ public:
 
 int main()
 {
-    Tomahawk::Initialize(Tomahawk::TPreset_Game, Tomahawk::TMem_Heap);
+    Tomahawk::Initialize(Tomahawk::TPreset_Game);
 
     // So here we specify how our app will work and what it should
     // initialize for us.
