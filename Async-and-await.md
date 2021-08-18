@@ -19,12 +19,12 @@ Async<std::string> GetHash()
         if (!IsError)
         {
             // If we are ok then return random MD5 hash
-            Result.Set(Common::MD5Hash(Common::RandomBytes(8)));
+            Result = Common::MD5Hash(Common::RandomBytes(8));
         }
         else
         {
             // If we got error then return empty string
-            Result.Set("");
+            Result = "";
         }
     });
     
@@ -45,7 +45,7 @@ Async<bool> SetHash(const std::string& Value)
         bool IsError = (Mathf::Select(0, 10) > 5);
         
         // Set result of async object
-        Result.Set(IsError);
+        Result = IsError;
     });
     
     // Return async object that will
@@ -55,7 +55,7 @@ Async<bool> SetHash(const std::string& Value)
 
 int main()
 {
-    Tomahawk::Initialize(Tomahawk::TPreset_App);
+    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::App);
     {
         // Show the Console
         Console* Debug = Console::Get();
@@ -115,6 +115,9 @@ int main()
         
         // End testing
         Debug->WriteLine("test-end");
+        
+        // Hold execution
+        Debug->Read(1);
         
         // Release memory
         Queue->Release();
