@@ -23,13 +23,15 @@ public:
     {
         // No need for extra initialization
     }
-    void Render(Timer* Time) override
+    void Dispatch(Timer* Time) override
     {
         // Check if Escape was pressed to stop
         // the application
-        if (Activity->IsKeyDownHit(KeyCode_ESCAPE))
+        if (Activity->IsKeyDownHit(KeyCode::ESCAPE))
             Stop();
-
+    }
+    void Publish(Timer* Time) override
+    {
         // Calculate some positions to animate the
         // resulting quad because why not
         float T = (float)Time->GetElapsedTime() * 0.001f;
@@ -111,11 +113,11 @@ public:
     {
         switch (NewState)
         {
-            case WindowState_Resize:
+            case WindowState::Resize:
                 // Resize buffers to keep up with window
                 Renderer->ResizeBuffers((unsigned int)X, (unsigned int)Y);
                 break;
-            case WindowState_Close:
+            case WindowState::Close:
                 // Close app at first request
                 Stop();
                 break;
@@ -126,13 +128,13 @@ public:
 int main()
 {
     // Init
-    Tomahawk::Initialize(Tomahawk::TPreset_Game);
+    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
     {
         Application::Desc Init;
         // Disable VSync to see how it goes
-        Init.GraphicsDevice.VSyncMode = VSync_Disabled;
+        Init.GraphicsDevice.VSyncMode = VSync::None;
         // Use D3D11 as backend API
-        Init.GraphicsDevice.Backend = RenderBackend_D3D11;
+        Init.GraphicsDevice.Backend = RenderBackend::D3D11;
         // Window width is 500
         Init.Activity.Width = 500;
         // Window height is 500
@@ -145,7 +147,7 @@ int main()
 
         // Run...
         Application* App = new MyApp(&Init);
-        App->Start(&Init);
+        App->Start();
         App->Release();
     }
     // Deinit
