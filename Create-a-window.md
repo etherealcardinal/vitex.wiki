@@ -42,7 +42,7 @@ public:
         // automatically, just destroy your stuff
         TH_INFO("[MyApp] deinitialization");
     }
-    void Initialize(Desc* Conf) override
+    void Initialize() override
     {
         // Internal state should be ready at this stage,
         // we can load some resources using Engine::ContentManager,
@@ -53,11 +53,6 @@ public:
         // some value. If something at this stage went wrong, we can
         // destroy the app by calling Stop()
         TH_INFO("[MyApp] loading some stuff...");
-
-        // Run a job. First Enqueue call runs a job that is called in
-        // the main thread. Next Enqueue call will run a new thread for
-        // selected method of Application class 
-        Enqueue<MyApp, &MyApp::Update>();
     }
     void ScriptHook(VMGlobal* Global) override
     {
@@ -67,7 +62,7 @@ public:
         // These interfaces are persistent for each Script::VMContext
         TH_INFO("[MyApp] registering my script API...");
     }
-    void Update(Timer* Time)
+    void Dispatch(Timer* Time) override
     {
         // This method will be called every frame. You will get
         // a Core::Timer, it can be used to get elapsed time, delta
@@ -76,10 +71,10 @@ public:
         // Here we check if a key was pressed once,
         // in this case we check for Escape button,
         // if so, we tell our app to close.
-        if (Activity->IsKeyDownHit(KeyCode_ESCAPE))
+        if (Activity->IsKeyDownHit(KeyCode::ESCAPE))
             Stop();
     }
-    void Render(Timer* Time) override
+    void Publish(Timer* Time) override
     {
         // This is a render function that will be called after Update(),
         // here you can use Renderer that is Graphics::GraphicsDevice, if
@@ -124,7 +119,7 @@ public:
         switch (NewState)
         {
             // Window was resized
-            case WindowState_Resize:
+            case WindowState::Resize:
                 // Tell renderer to resize internal buffers
                 Renderer->ResizeBuffers((unsigned int)X, (unsigned int)Y);
 
@@ -133,14 +128,14 @@ public:
                     Scene->ResizeBuffers();
                 break;
                 // We have received a close event
-            case WindowState_Close:
+            case WindowState::Close:
                 // So here we are setting up a message box, we can have only
                 // one at a time.
-                Activity->Message.Setup(AlertType_Warning, "MyApp", "Do you want to exit?");
+                Activity->Message.Setup(AlertType::Warning, "MyApp", "Do you want to exit?");
                 // Add a No button that will act as not confirmed, with ID 1
-                Activity->Message.Button(AlertConfirm_Escape, "No", 1);
+                Activity->Message.Button(AlertConfirm::Escape, "No", 1);
                 // Add a Yes button that will act as confirmed, with ID 2
-                Activity->Message.Button(AlertConfirm_Return, "Yes", 2);
+                Activity->Message.Button(AlertConfirm::Return, "Yes", 2);
                 // This operation is async so we have to provide a callback
                 // that will be called when result is received, we will get
                 // a button id, one from specified
@@ -160,61 +155,61 @@ public:
 
 int main()
 {
-    Tomahawk::Initialize(Tomahawk::TPreset_Game);
+    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
+    {
+        // So here we specify how our app will work and what it should
+        // initialize for us.
+        Application::Desc Interface;
+        // Use D3D11 as a rendering backend, at the moment
+        // OGL is not available, at least you shouldn't use it
+        Interface.GraphicsDevice.Backend = RenderBackend::D3D11;
+        // Center the window
+        Interface.Activity.Centered = true;
+        // Set window width
+        Interface.Activity.Width = 600;
+        // Set window height
+        Interface.Activity.Height = 450;
+        // Use single-threaded model
+        Interface.Async = false;
+        // Search for resources in content directory that should be
+        // located around executable
+        Interface.Directory = "content";
+        // How much thread workers do we want
+        Interface.Threads = 0;
+        // How much coroutines each thread worker can run
+        Interface.Coroutines = 16;
+        // How much memory we want to allocate for each coroutine (1 MB default)
+        Interface.Stack = 1024 * 1024;
+        // Frame rate lock, zero means no lock
+        Interface.Framerate = 0.0;
+        // Delta time range max, delta time uses
+        // min and max limits to identify how much
+        // it should change from 1. in this case, if we run at 60 fps
+        // delta time will be 1.0, if we got 120 fps,
+        // delta will go to 0.5 and so on
+        Interface.MaxFrames = 60.0;
+        // Delta time range min
+        Interface.MinFrames = 10.0;
+        // Specify what modules do you want not to be nullptr
+        Interface.Usage = (size_t)(
+            ApplicationSet::GraphicsSet | // Initialize renderer API
+            ApplicationSet::ActivitySet | // Initialize activity (window)
+            // ApplicationSet::AudioSet | // Initialize audio device
+            // ApplicationSet::ScriptSet | // Initialize VM
+            ApplicationSet::ContentSet); // Initialize content manager
+        // Enable cursor rendering
+        Interface.Cursor = true;
 
-    // So here we specify how our app will work and what it should
-    // initialize for us.
-    Application::Desc Interface;
-    // Use D3D11 as a rendering backend, at the moment
-    // OGL is not available, at least you shouldn't use it
-    Interface.GraphicsDevice.Backend = RenderBackend_D3D11;
-    // Center the window
-    Interface.Activity.Centered = true;
-    // Set window width
-    Interface.Activity.Width = 600;
-    // Set window height
-    Interface.Activity.Height = 450;
-    // Use single-threaded model
-    Interface.Async = false;
-    // Search for resources in content directory that should be
-    // located around executable
-    Interface.Directory = "content";
-    // How much thread workers do we want
-    Interface.Threads = 0;
-    // How much coroutines each thread worker can run
-    Interface.Coroutines = 16;
-    // How much memory we want to allocate for each coroutine (1 MB default)
-    Interface.Stack = 1024 * 1024;
-    // Frame rate lock, zero means no lock
-    Interface.Framerate = 0.0;
-    // Delta time range max, delta time uses
-    // min and max limits to identify how much
-    // it should change from 1. in this case, if we run at 60 fps
-    // delta time will be 1.0, if we got 120 fps,
-    // delta will go to 0.5 and so on
-    Interface.MaxFrames = 60.0;
-    // Delta time range min
-    Interface.MinFrames = 10.0;
-    // Specify what modules do you want not to be nullptr
-    Interface.Usage =
-        ApplicationUse_Graphics_Module | // Initialize renderer API
-        ApplicationUse_Activity_Module | // Initialize activity (window)
-        // ApplicationUse_Audio_Module | // Initialize audio device
-        // ApplicationUse_AngelScript_Module | // Initialize VM
-        ApplicationUse_Content_Module; // Initialize content manager
-    // Enable cursor rendering
-    Interface.Cursor = true;
-
-    // Create a new instance of MyApp and tell it
-    // to initialize with Desc
-    auto* App = new MyApp(&Interface);
-    // Basic init done, now we will run the main loop
-    // and start queued jobs
-    App->Start(&Interface);
-    // As soon as we get Stop()
-    // we will get here, so we will release our resources
-    App->Release();
-
+        // Create a new instance of MyApp and tell it
+        // to initialize with Desc
+        auto* App = new MyApp(&Interface);
+        // Basic init done, now we will run the main loop
+        // and start queued jobs
+        App->Start();
+        // As soon as we get Stop()
+        // we will get here, so we will release our resources
+        App->Release();
+    }
     // At this stage we are dead, so we are just releasing static stuff
     // that Tomahawk allocated at Initialize function. Note: Assimp will
     // have some static memory that we can't release, it's a developer
