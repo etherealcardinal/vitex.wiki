@@ -13,7 +13,7 @@ using namespace Tomahawk::Network;
 
 int main()
 {
-    Tomahawk::Initialize();
+    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::App);
     {
         Console* Debug = Console::Get();
         Debug->Show();
