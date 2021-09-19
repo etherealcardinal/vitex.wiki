@@ -160,8 +160,7 @@ int main()
         // So here we specify how our app will work and what it should
         // initialize for us.
         Application::Desc Interface;
-        // Use D3D11 as a rendering backend, at the moment
-        // OGL is not available, at least you shouldn't use it
+        // Use D3D11 (or OGL) as a rendering backend, at the moment
         Interface.GraphicsDevice.Backend = RenderBackend::D3D11;
         // Center the window
         Interface.Activity.Centered = true;
