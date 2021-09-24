@@ -1,7 +1,9 @@
 # Requirements
+
 + **OpenSSL**
 
-## Non-blocking requests with coroutines
+# Non-blocking requests with coroutines
+
 Async request managment is not as simple as blocking. Here we have a multiplexer, it is used to process incoming sockets, if some non-blocking socket needs to read/write something and while this operation, it rejects, then it goes straight to multiplexer which uses some of polling methods like select, poll/WSAPoll, kqueue, epoll or iocp. When multiplexer receives a signal that informs about socket operation state, it notifies socket and make this operation, this goes until there are no more read/write requests from socket, if that happens Multiplexer just drops this socket. Management of async IO operations is based on callbacks, it's quite hard to make some complex logic out of it run smoothly, especially when debugging.
 Following program shows how to make HTTP requests using non-blocking sockets:
 ```cpp
