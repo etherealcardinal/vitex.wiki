@@ -1,6 +1,6 @@
 # Requirements
 
-None
++ **OpenSSL**
 
 # Async/await example
 
