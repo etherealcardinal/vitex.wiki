@@ -61,7 +61,13 @@ int main()
                     // Send some data to websocket server
                     // with text opcode. Note: you can send
                     // only one message at a time, there is
-                    // no message queue on socket side
+                    // no message queue on socket side, but
+                    // there actually is a message queue over
+                    // websocket, most effective way to send
+                    // messages is to send them one by one without
+                    // queuing. Message queue is used only in case
+                    // if Send() function was called twice from different
+                    // threads
                     Frame->Send("Hello, world!", 12, HTTP::WebSocketOp::Text, [](HTTP::WebSocketFrame* Frame)
                     {
                         // Call Next() as soon as we are
@@ -81,15 +87,24 @@ int main()
                     Frame->Next();
                 };
 
-                // Receive() is a callback that will be called
-                // every time we receive a message (text or binary)
-                WebSocket->Receive = [Debug](HTTP::WebSocketFrame* Frame, const char* Buffer, int64_t Size, HTTP::WebSocketOp Opcode)
+                // Receive() is a callback that will be called every time we
+                // receive a message (text, binary, continue, close, ping or pong),
+                // callback returns boolean that when true indicates that call will
+                // be handled fully by user including Next() initiation otherwise if
+                // we return false, then opcode will be handled automatically including
+                // call to Next() and, if needed, some specific response actions
+                WebSocket->Receive = [Debug](HTTP::WebSocketFrame* Frame, HTTP::WebSocketOp Opcode, const char* Buffer, size_t Size)
                 {
+                    // Check if we have received binary or text payload
+                    if (Opcode != HTTP::WebSocketOp::Binary && Opcode != HTTP::WebSocketOp::Text)
+                        return false;
+
                     // We have received some message, log it
                     Debug->fWriteLine("[ws-msg] %.*s", (int)Size, Buffer);
 
                     // Process next action
                     Frame->Next();
+                    return true;
                 };
 
                 // Assign URI that we should use for
@@ -102,7 +117,9 @@ int main()
                 // websocket connection is finished which means
                 // that function result can be pending for hours
                 // or it can return immediately (in case of error,
-                // for example)
+                // for example). In this example, graceful shutdown
+                // will be initiated only if websocket server wants
+                // a shutdown
                 if (!Coawait(Client->Upgrade(std::move(Request))))
                     Debug->WriteLine("[err] cannot make websocket handshake");
             }
