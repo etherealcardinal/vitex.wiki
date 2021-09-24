@@ -36,6 +36,12 @@ public:
         // resulting quad because why not
         float T = (float)Time->GetElapsedTime() * 0.001f;
         float X = sin(T), Y = cos(T), Z = sin(T / 2.0f);
+        
+        // OpenGL wants inverted Y in this case, result may
+        // differ between OpenGL and D3D because it is a simple
+        // immediate renderer that doesn't do any coodinate system
+        // adjustments
+        float M = (TH_LEFT_HANDED ? 1.0f : -1.0f);
 
         // Clear background color to black
         Renderer->Clear(0.0f, 0.0f, 0.0f);
@@ -63,7 +69,7 @@ public:
             // vertices instead of 4
             Renderer->Emit();
             // Set position
-            Renderer->Position(-0.5, -0.5, 0);
+            Renderer->Position(-0.5, -0.5f * M, 0);
             // Set texcoord
             Renderer->TexCoord(0.0, 0.0);
             // Set color
@@ -71,31 +77,31 @@ public:
 
             // Emit next vertex ...
             Renderer->Emit();
-            Renderer->Position(-0.5, 0.5, 0);
+            Renderer->Position(-0.5, 0.5f * M, 0);
             Renderer->TexCoord(0.0, 1.0);
             Renderer->Color(1, 0, 1, 1);
 
             // Emit next vertex ...
             Renderer->Emit();
-            Renderer->Position(0.5, 0.5, 0);
+            Renderer->Position(0.5, 0.5f * M, 0);
             Renderer->TexCoord(1.0, 1.0);
             Renderer->Color(1, 1, 0, 1);
 
             // Emit next vertex ...
             Renderer->Emit();
-            Renderer->Position(0.5, -0.5, 0);
+            Renderer->Position(0.5, -0.5f * M, 0);
             Renderer->TexCoord(1.0, 0.0);
             Renderer->Color(1, 1, 0, 1);
 
             // Emit next vertex ...
             Renderer->Emit();
-            Renderer->Position(-0.5, -0.5, 0);
+            Renderer->Position(-0.5, -0.5f * M, 0);
             Renderer->TexCoord(0.0, 0.0);
             Renderer->Color(0, 1, 1, 1);
 
             // Emit next vertex ...
             Renderer->Emit();
-            Renderer->Position(0.5, 0.5, 0);
+            Renderer->Position(0.5, 0.5f * M, 0);
             Renderer->TexCoord(1.0, 1.0);
             Renderer->Color(1, 1, 0, 1);
         }
