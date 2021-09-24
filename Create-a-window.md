@@ -5,6 +5,8 @@
 
 The following program shows how to open a window with content managment and graphics device support, this example includes additional info about events, logging and graphics:
 
+# Window example
+
 ```cpp
 #include <tomahawk/tomahawk.h>
 
