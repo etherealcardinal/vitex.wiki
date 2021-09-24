@@ -52,10 +52,7 @@ public:
             // directly affecting vertices,
             // in this case, we set translation
             // to X, Y, 0, scale to 0.5, 0.5, 0.5
-            // and rotation Z to Z. Matrices here
-            // are calculated as in DirectX, so
-            // multiplication order should be reversed
-            // compared to OpenGL
+            // and rotation Z to Z.
             Renderer->Transform(
                 Matrix4x4::CreateTranslation(Vector3(X, Y)) *
                 Matrix4x4::CreateScale(0.5) *
