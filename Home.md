@@ -1,12 +1,17 @@
 # Tutorials
 
+### Core
 + [Quickstart](https://github.com/romanpunia/tomahawk/wiki/Quickstart)
-+ [Create a window](https://github.com/romanpunia/tomahawk/wiki/Create-a-window)
-+ [First quad](https://github.com/romanpunia/tomahawk/wiki/First-quad)
-+ [Make a web request](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-request)
-+ [Make a web socket connection](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-socket-connection)
 + [Coroutines](https://github.com/romanpunia/tomahawk/wiki/Coroutines)
 + [Async and await](https://github.com/romanpunia/tomahawk/wiki/Async-and-await)
+
+### Network
++ [Make a web request](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-request)
++ [Make a web socket connection](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-socket-connection)
+
+### Engine
++ [Create a window](https://github.com/romanpunia/tomahawk/wiki/Create-a-window)
++ [First quad](https://github.com/romanpunia/tomahawk/wiki/First-quad)
 
 *More to come...*
 
