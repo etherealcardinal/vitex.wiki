@@ -23,6 +23,9 @@ public:
     {
         // No need for extra initialization
     }
+    void Initialize() override
+    {
+    }
     void Dispatch(Timer* Time) override
     {
         // Check if Escape was pressed to stop
@@ -32,17 +35,18 @@ public:
     }
     void Publish(Timer* Time) override
     {
-        // Calculate some positions to animate the
-        // resulting quad because why not
-        float T = (float)Time->GetElapsedTime() * 0.001f;
-        float X = sin(T), Y = cos(T), Z = sin(T / 2.0f);
-        
         // OpenGL wants inverted Y in this case, result may
         // differ between OpenGL and D3D because it is a simple
         // immediate renderer that doesn't do any coodinate system
         // adjustments
         float M = (TH_LEFT_HANDED ? 1.0f : -1.0f);
+        // Calculate some positions to animate the
+        // resulting quad because why not
+        float T = (float)Time->GetElapsedTime() * 0.001f;
+        float X = sin(T), Y = cos(T), Z = sin(T / 2.0f);
 
+        // Set output window as render target
+        Renderer->SetTarget();
         // Clear background color to black
         Renderer->Clear(0.0f, 0.0f, 0.0f);
         // Clear depth buffer
@@ -59,10 +63,10 @@ public:
             // in this case, we set translation
             // to X, Y, 0, scale to 0.5, 0.5, 0.5
             // and rotation Z to Z.
-            Renderer->Transform(
-                Matrix4x4::CreateTranslation(Vector3(X, Y)) *
-                Matrix4x4::CreateScale(0.5) *
-                Matrix4x4::CreateRotationZ(Z));
+            //Renderer->Transform(
+                //Matrix4x4::CreateTranslation(Vector3(X, Y)) *
+                //Matrix4x4::CreateScale(0.5) *
+                //Matrix4x4::CreateRotationZ(Z));
 
             // Emit a vertex, this system doesn't
             // use indices, so we have to make 6
@@ -109,6 +113,7 @@ public:
         // time to draw it. It can be made
         // with End function
         Renderer->End();
+
         // Submit commands to GPU
         Renderer->Submit();
     }
@@ -136,8 +141,6 @@ int main()
         Application::Desc Init;
         // Disable VSync to see how it goes
         Init.GraphicsDevice.VSyncMode = VSync::None;
-        // Use D3D11 as backend API
-        Init.GraphicsDevice.Backend = RenderBackend::D3D11;
         // Window width is 500
         Init.Activity.Width = 500;
         // Window height is 500
