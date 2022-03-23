@@ -67,9 +67,13 @@ int main()
         Console* Debug = Console::Get();
         Debug->Show();
         
-        // Start scheduler to work singlethreaded
+        // Make scheduler work singlethreaded
+        Schedule::Desc Policy;
+        Policy.Async = false;
+
+        // Start scheduler
         Schedule* Queue = Schedule::Get();
-        Queue->Start(false, 0);
+        Queue->Start(Policy);
         
         // For example, we run 8 coasync tasks
         // with random results and based on these
