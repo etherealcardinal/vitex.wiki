@@ -19,14 +19,17 @@ int main()
     Tomahawk::Initialize((uint32_t)Tomahawk::Preset::App);
     {
         // Basically, same stuff we did in HTTP request example
-        Driver::Create(1, 50);
-
         Console* Debug = Console::Get();
         Debug->Show();
 
+        Schedule::Desc Policy;
+        Policy.SetThreads(2);
+
         Schedule* Queue = Schedule::Get();
-        Queue->SetTask(&Driver::Multiplex);
-        Queue->Start(true, 1);
+        Queue->Start(Policy);
+
+        Driver::Create(1);
+        Queue->SetTask(&Driver::Multiplex, Difficulty::Heavy);
 
         Coasync([Debug, Queue]()
         {
@@ -128,6 +131,9 @@ int main()
             else
                 Debug->WriteLine("[err] cannot connect to host");
 
+            // Close websocket connection
+            Coawait(Client->Close());
+
             // If you will to reuse this connection for
             // HTTP requests (non-websocket) then you must
             // call Downgrade() to release websocket context,
@@ -141,9 +147,9 @@ int main()
         while (Queue->IsActive())
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
+        Queue->Release();
         Debug->Read(1);
         Debug->Release();
-        Queue->Release();
     }
     Tomahawk::Uninitialize();
 
