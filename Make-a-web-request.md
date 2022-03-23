@@ -20,29 +20,32 @@ int main()
         Console* Debug = Console::Get();
         Debug->Show();
 
-        // Here we acquire the scheduler,
-        // it is a singleton that will be
-        // created
+        // In async mode, minimal amount
+        // of threads is 3, here we specify
+        // only task worker threads not
+        // including timer worker thread,
+        // 1 thread for light tasks and 1
+        // thread for heavy tasks
+        Schedule::Desc Policy;
+        Policy.SetThreads(2);
+
+        // Here we acquire and start the
+        // scheduler, it is a singleton
+        // that will be created
         Schedule* Queue = Schedule::Get();
+        Queue->Start(Policy);
 
         // this function will create all the
         // needed data for Network::Driver,
         // we will use 1 event at most because
-        // we have only one connection, delay
-        // between polling will be 50 ms at most
-        Driver::Create(1, 50);
+        // we have only one connection
+        Driver::Create(1);
 
         // Pushing new task with Network::Driver
-        // to handle socket events and timeouts
-        Queue->SetTask(&Driver::Multiplex);
-
-        // Here we say that we want to
-        // start a scheduler in async mode
-        // meaning that we will create
-        // N threads (in this case 1) to
-        // process tasks and 1 thread to
-        // process timeouts and intervals
-        Queue->Start(true, 1);
+        // to handle socket events and timeouts,
+        // this task may block so we push it to
+        // heavy tasks category
+        Queue->SetTask(&Driver::Multiplex, Difficulty::Heavy);
 
         // Request a new coroutine that
         // returns nothing (void), function
@@ -110,8 +113,14 @@ int main()
             Debug->WriteLine(std::string(Response->Buffer.data(), Response->Buffer.size()));
 
         Stop:
-            // Destroy HTTP client, this will
-            // also close the connection
+            // Close HTTP connection,
+            // if you forget about it,
+            // close will be called in
+            // destructor but it will
+            // most propably be blocking
+            Coawait(Client->Close());
+
+            // Destroy HTTP client
             Client->Release();
 
             // Stop scheduler and break main
@@ -124,14 +133,14 @@ int main()
         while (Queue->IsActive())
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
+        // Destroy scheduler
+        Queue->Release();
+
         // Hold execution just to see the results
         Debug->Read(1);
 
         // Destroy console
         Debug->Release();
-
-        // Destroy scheduler
-        Queue->Release();
     }
     Tomahawk::Uninitialize();
 
