@@ -9,7 +9,6 @@ You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) webs
 Following program shows how to make HTTP upgrade request for websocket and lifetime management using non-blocking sockets:
 ```cpp
 #include <tomahawk/tomahawk.h>
-#include <future>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Network;
@@ -29,8 +28,6 @@ int main()
         Queue->Start(Policy);
 
         Driver::Create(1);
-        Queue->SetTask(&Driver::Multiplex, Difficulty::Heavy);
-
         Coasync([Debug, Queue]()
         {
             // I don't really know any free and online
@@ -145,7 +142,7 @@ int main()
         });
 
         while (Queue->IsActive())
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            Driver::Dispatch(200);
 
         Queue->Release();
         Debug->Read(1);
