@@ -6,6 +6,7 @@
 + [Async and await](https://github.com/romanpunia/tomahawk/wiki/Async-and-await)
 
 ### Network
++ [Make a web server](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-server)
 + [Make a web request](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-request)
 + [Make a web socket connection](https://github.com/romanpunia/tomahawk/wiki/Make-a-web-socket-connection)
 
