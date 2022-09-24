@@ -8,7 +8,6 @@ Async request managment is not as simple as blocking. Here we have a multiplexer
 Following program shows how to make HTTP requests using non-blocking sockets:
 ```cpp
 #include <tomahawk/tomahawk.h>
-#include <future>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Network;
@@ -40,12 +39,6 @@ int main()
         // we will use 1 event at most because
         // we have only one connection
         Driver::Create(1);
-
-        // Pushing new task with Network::Driver
-        // to handle socket events and timeouts,
-        // this task may block so we push it to
-        // heavy tasks category
-        Queue->SetTask(&Driver::Multiplex, Difficulty::Heavy);
 
         // Request a new coroutine that
         // returns nothing (void), function
@@ -123,15 +116,15 @@ int main()
             // Destroy HTTP client
             Client->Release();
 
-            // Stop scheduler and break main
-            // loop
+            // Stop scheduler and break main loop
             Queue->Stop();
         });
 
-        // Make CPU do fancy job while awaiting for scheduler
-        // to become inactive
+        // While scheduler is active we call dispatch
+        // to handle socket events and timeouts, it
+        // is blocking, in this case for approx. 200 ms
         while (Queue->IsActive())
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            Driver::Dispatch(200);
 
         // Destroy scheduler
         Queue->Release();
