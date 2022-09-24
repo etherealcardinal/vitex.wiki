@@ -53,7 +53,7 @@ int main()
         {
             // This line will be executed when coroutine
             // calls Cosuspend() or Suspend()
-            Debug->WriteLine("coroutine-suspend");
+            Debug->WriteLine("caller-suspend");
         }
 
         // We are done processing coroutines
