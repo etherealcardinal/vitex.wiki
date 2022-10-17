@@ -100,7 +100,7 @@ public:
                 Base->Request.Where.c_str(),
                 Base->Request.Query.empty() ? "" : "?",
                 Base->Request.Query.c_str(),
-                Base->Request.RemoteAddress,
+                Base->RemoteAddress,
                 Base->Stream->Outcome,
                 Base->Info.Finish - Base->Info.Start);
             return true;
