@@ -55,7 +55,7 @@ public:
         // you can have more than one Begin/End,
         // under the hood they are using modern
         // API, so it's relatively cheap to use them
-        Renderer->Begin();
+        Renderer->ImBegin();
         {
             // Set transformation matrix to
             // change quad's position without
@@ -63,7 +63,7 @@ public:
             // in this case, we set translation
             // to X, Y, 0, scale to 0.5, 0.5, 0.5
             // and rotation Z to Z.
-            //Renderer->Transform(
+            //Renderer->ImTransform(
                 //Matrix4x4::CreateTranslation(Vector3(X, Y)) *
                 //Matrix4x4::CreateScale(0.5) *
                 //Matrix4x4::CreateRotationZ(Z));
@@ -71,48 +71,48 @@ public:
             // Emit a vertex, this system doesn't
             // use indices, so we have to make 6
             // vertices instead of 4
-            Renderer->Emit();
+            Renderer->ImEmit();
             // Set position
-            Renderer->Position(-0.5, -0.5f * M, 0);
+            Renderer->ImPosition(-0.5, -0.5f * M, 0);
             // Set texcoord
-            Renderer->TexCoord(0.0, 0.0);
+            Renderer->ImTexCoord(0.0, 0.0);
             // Set color
-            Renderer->Color(0, 1, 1, 1);
+            Renderer->ImColor(0, 1, 1, 1);
 
             // Emit next vertex ...
-            Renderer->Emit();
-            Renderer->Position(-0.5, 0.5f * M, 0);
-            Renderer->TexCoord(0.0, 1.0);
-            Renderer->Color(1, 0, 1, 1);
+            Renderer->ImEmit();
+            Renderer->ImPosition(-0.5, 0.5f * M, 0);
+            Renderer->ImTexCoord(0.0, 1.0);
+            Renderer->ImColor(1, 0, 1, 1);
 
             // Emit next vertex ...
-            Renderer->Emit();
-            Renderer->Position(0.5, 0.5f * M, 0);
-            Renderer->TexCoord(1.0, 1.0);
-            Renderer->Color(1, 1, 0, 1);
+            Renderer->ImEmit();
+            Renderer->ImPosition(0.5, 0.5f * M, 0);
+            Renderer->ImTexCoord(1.0, 1.0);
+            Renderer->ImColor(1, 1, 0, 1);
 
             // Emit next vertex ...
-            Renderer->Emit();
-            Renderer->Position(0.5, -0.5f * M, 0);
-            Renderer->TexCoord(1.0, 0.0);
-            Renderer->Color(1, 1, 0, 1);
+            Renderer->ImEmit();
+            Renderer->ImPosition(0.5, -0.5f * M, 0);
+            Renderer->ImTexCoord(1.0, 0.0);
+            Renderer->ImColor(1, 1, 0, 1);
 
             // Emit next vertex ...
-            Renderer->Emit();
-            Renderer->Position(-0.5, -0.5f * M, 0);
-            Renderer->TexCoord(0.0, 0.0);
-            Renderer->Color(0, 1, 1, 1);
+            Renderer->ImEmit();
+            Renderer->ImPosition(-0.5, -0.5f * M, 0);
+            Renderer->ImTexCoord(0.0, 0.0);
+            Renderer->ImColor(0, 1, 1, 1);
 
             // Emit next vertex ...
-            Renderer->Emit();
-            Renderer->Position(0.5, 0.5f * M, 0);
-            Renderer->TexCoord(1.0, 1.0);
-            Renderer->Color(1, 1, 0, 1);
+            Renderer->ImEmit();
+            Renderer->ImPosition(0.5, 0.5f * M, 0);
+            Renderer->ImTexCoord(1.0, 1.0);
+            Renderer->ImColor(1, 1, 0, 1);
         }
         // We have built our mesh, it's
         // time to draw it. It can be made
         // with End function
-        Renderer->End();
+        Renderer->ImEnd();
 
         // Submit commands to GPU
         Renderer->Submit();
