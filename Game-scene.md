@@ -7,7 +7,7 @@
 
 # A simple game scene
 
-Scene will have a textured non-movable floor, textured cube with physics that will fall on top of the floor, sun light with shadows and sky dome. By pressing \<F\> you can clone the original movable cube that was spawned first at camera's position. Camera will have only two renderers: model renderer and light renderer. Application itself will be fully multithreaded, beware of that.
+Scene will have a textured non-movable floor, textured cube with physics that will fall on top of the floor, sun light with shadows and sky dome. By pressing \<F\> you can clone the original movable cube at camera's position that was spawned first. Camera will have only two renderers: model renderer and light renderer. Application itself will be fully multithreaded, beware of that.
 
 This program will show how to create a simple game scene:
 ```cpp
