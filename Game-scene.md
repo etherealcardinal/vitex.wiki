@@ -7,7 +7,7 @@
 
 # A simple game scene
 
-Scene will have a textured non-movable floor, textured cube with physics that will fall on top of the floor, sun light with shadows and sky dome. By pressing \<F\> you can clone the original movable cube at camera's position that was spawned first. Camera will have only two renderers: model renderer and light renderer. Application itself will be fully multithreaded, beware of that.
+Scene will have a textured non-movable floor, textured cube with physics that will fall on top of the floor, sun light with shadows and sky dome. By pressing \<E\> you can clone the original movable cube at camera's position and apply velocity on it, by pressing \<Q\> you can switch between zero gravity and normal gravity. Camera will have only two renderers: model renderer and light renderer. Application itself will be multithreaded, beware of that.
 
 This program will show how to create a simple game scene:
 ```cpp
@@ -25,9 +25,7 @@ public:
     explicit MyGame(Application::Desc* Conf) : Application(Conf)
     {
     }
-    virtual ~MyGame() override
-    {
-    }
+    virtual ~MyGame() override = default;
     void Initialize() override
     {
         Async<Texture2D*> Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
@@ -38,13 +36,13 @@ public:
 
         SceneGraph::Desc Init = SceneGraph::Desc::Get(this); // Generate a scene desc from application (fill pointers)
         Init.Simulator.WaterNormal = Vector3::Zero(); // Physics simulator water normal
-        Init.Simulator.Gravity = Vector3(0, -10, 0); // Physics simulator gravity force and direction
+        Init.Simulator.Gravity = Vector3(0, -10.0f, 0); // Physics simulator gravity force and direction
         Init.Simulator.AirDensity = 1.2f; // Physics simulator air density
         Init.Simulator.WaterDensity = 0.0f; // Physics simulator water density
         Init.Simulator.WaterOffset = 0.0f; // Physics simulator water offset
         Init.Simulator.MaxDisplacement = 1000; // Physics simulator water displacement
         Init.Simulator.EnableSoftBody = false; // Physics simulator activate soft bodies
-        Init.StartMaterials = 16; // Initial materials buffer size
+        Init.StartMaterials = 128; // Initial materials buffer size
         Init.StartEntities = 256; // Initial entities buffer size
         Init.StartComponents = 512; // Initial components buffer size (per component type)
         Init.GrowMargin = 128; // Material/entity/component buffer grow margin (if buffer does not have at least GM elements, it will be resized)
@@ -57,14 +55,10 @@ public:
         Init.LinesMax = 2; // Max shadowed line lights visible on screen
         Init.VoxelsSize = 128; // Voxel buffer map size (3D)
         Init.VoxelsMax = 4; // Max GI volumes visible on screen
-        Init.MaxFrames = 60.0; // Reference higher point of FPS (to calc. proper delta in range 0 to infinity)
-        Init.MinFrames = 10.0; // Reference lower point of FPS
-        Init.FrequencyHZ = 900.0; // Maximum updates per second for parallel tasks executed multithreded
         Init.GrowRate = 0.25f; // Material/entity/component buffer grow rate (percent)
         Init.RenderQuality = 1.0f; // Render quality of output buffers
         Init.EnableHDR = false; // Use HDR rendering
         Init.Mutations = true; // Allow event listeners and material/entity/component mutation callbacks
-        Init.Async = true; // Use multithreaded processing
 
         Scene = new SceneGraph(Init); // Create a new scene using desc
         Simulator* Physics = Scene->GetSimulator(); // Get a simulator reference
@@ -123,6 +117,7 @@ public:
             Line->Shadow.Enabled = true; // Enable shadows
             Line->Shadow.Softness = 6.0f; // Set softness
             Line->Shadow.Iterations = 64; // PCF iterations for soft shadows
+            Line->Shadow.Bias = 0.00007f; // Shadow bias
             Line->Sky.Intensity = 12.0f; // Sky dome intensity
             Line->Emission = 4.0f; // Light intensity
         }
@@ -145,24 +140,29 @@ public:
     }
     void Dispatch(Timer* Time) override
     {
-        if (Activity->IsKeyDownHit(KeyCode::F)) // Copy an entity with name <top> and place it randomly when key F was pressed and then released
+        if (Activity->IsKeyDownHit(KeyCode::E)) // Copy an entity with name <top> and place it randomly when key E was pressed and then released
         {
             auto Entities = Scene->QueryByName("top"); // Fetch all entities matching that name
             if (!Entities.empty())
             {
-                Entity* Original = Entities.front(); // Get first entity and perform a clone operation (async)
-                Scene->CloneEntity(Original, [this](Entity* Copy)
-                {
-                    auto* Camera = Scene->GetCameraEntity();
-                    auto* Where = Camera->GetTransform();
-                    Copy->GetTransform()->SetPosition(Where->GetPosition()); // Move copied entity to current camera position
-                    Copy->SetName("top-copy"); // Change the name of a copy to something else to avoid querying it next time
+                Entity* Copy = Scene->CloneEntity(Entities.front()); // Get first entity and perform a clone operation
+                auto* Camera = Scene->GetCameraEntity();
+                auto* Where = Camera->GetTransform();
+                Copy->GetTransform()->SetPosition(Where->GetPosition()); // Move copied entity to current camera position
+                Copy->SetName("top-copy"); // Change the name of a copy to something else to avoid querying it next time
 
-                    auto* Body = Copy->GetComponent<Components::RigidBody>(); // Get a rigid body component
-                    if (Body != nullptr) // Check just in case it does not exist
-                        Body->SetTransform(true); // Synchronize rigid body kinematically (non-physically affected maner in this case)
-                });
+                auto* Body = Copy->GetComponent<Components::RigidBody>(); // Get a rigid body component
+                if (Body != nullptr) // Check just in case it does not exist
+                {
+                    Body->SetTransform(true); // Synchronize rigid body kinematically (non-physically affected maner in this case)
+                    Body->GetBody()->SetLinearVelocity(Where->Forward() * 20.0f); // Accelerate body, set linear velocity to camera's forward vector (normal) multiplied by 20 units
+                }
             }
+        }
+        else if (Activity->IsKeyDownHit(KeyCode::Q)) // Switch gravity between zero and default when key Q was pressed and then released
+        {
+            auto* Simulator = Scene->GetSimulator(); // Fetch a physics engine reference
+            Simulator->SetGravity(Simulator->GetGravity().Y < 0.0f ? Vector3::Zero() : Scene->GetConf().Simulator.Gravity); // If last gravity was non-zero set to zero otherwise set to default from scene config
         }
 
         Scene->Dispatch(Time); // Perform synchronization if needed, dispatch events, transactions and gameplay logic (should be called from main thread)
@@ -187,7 +187,7 @@ public:
                     Scene->ResizeBuffers(); // Resize all dynamic scene buffers as well as camera-only buffers
                 break;
             case WindowState::Close:
-                Activity->Message.Setup(AlertType::Warning, "My Game", "Do you want to exit the demo game?"); // Show a popup to determine if we need to exit
+                Activity->Message.Setup(AlertType::Warning, "My Game", "Do you want to exit the demo scene?"); // Show a popup to determine if we need to exit
                 Activity->Message.Button(AlertConfirm::Escape, "No", 1); // Add cancel button with id #1
                 Activity->Message.Button(AlertConfirm::Return, "Yes", 2); // Add accept button with id #2
                 Activity->Message.Result([this](int Button)
@@ -210,7 +210,6 @@ int main()
     Init.Activity.Maximized = true;
     Init.Activity.Title = "Demo";
     Init.Environment = "content"; // Directory to load content from
-    Init.Async = true; // Multithreaded processing
 
     Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init); // Easier way to start an app (will create and destroy), also returns exit code that can be used
