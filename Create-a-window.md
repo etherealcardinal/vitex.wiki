@@ -164,6 +164,8 @@ int main()
         Application::Desc Interface;
         // Use available render API as a rendering backend, D3D11 or OGL at the moment
         Interface.GraphicsDevice.Backend = RenderBackend::Automatic;
+        // Enable VSync
+        Interface.GraphicsDevice.VSyncMode = VSync::On;
         // Center the window
         Interface.Activity.Centered = true;
         // Set window width
@@ -171,7 +173,7 @@ int main()
         // Set window height
         Interface.Activity.Height = 450;
         // Use single-threaded model
-        Interface.Async = false;
+        Interface.Parallel = false;
         // Search for resources in content directory that should be
         // located around executable
         Interface.Directory = "content";
