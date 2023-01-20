@@ -135,9 +135,9 @@ public:
 
         TH_INFO("[myapp] listening for http://127.0.0.1:8080");
     }
-    void CloseEvent() override
+    void CloseEvent() override // Called before destructor, when scheduler is still active
     {
-        TH_CLEAR(Server);
+        TH_CLEAR(Server); // Release server here otherwise we could get stuck because scheduler won't be active
     }
 };
 
@@ -147,7 +147,7 @@ int main()
     {
         Application::Desc Interface;
         Interface.Usage = (size_t)ApplicationSet::NetworkSet;
-        Interface.Daemon = true; // Daemon is just mode where Update() or Render() are not used at all so we reduce CPU load by ignoring them
+        Interface.Daemon = true; // Daemon is just mode where Dispatch() or Publish() are not used at all so we reduce CPU load by ignoring them
 
         auto* App = new MyApp(&Interface);
         App->Start();
