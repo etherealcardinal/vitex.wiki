@@ -118,11 +118,9 @@ int main()
             Queue->Stop();
         });
 
-        // While scheduler is active we call dispatch
-        // to handle socket events and timeouts, it
-        // is blocking, in this case for approx. 200 ms
+        // Await for results
         while (Queue->IsActive())
-            Driver::Dispatch(200);
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
         // Destroy scheduler
         Queue->Release();
