@@ -12,20 +12,20 @@ This program shows how to make a async/await based app:
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
 
-Async<std::string> GetHash()
+Promise<std::string> GetHash()
 {
-    // Create async object that returns std::string
-    Async<std::string> Result;
+    // Create a promise object that returns std::string
+    Promise<std::string> Result;
     
     // Set timeout of 40 ms to current scheduler
     Schedule::Get()->SetTimeout(40, [Result]() mutable
     {
         // Random chance of error
-        bool IsError = (Mathf::Select(0, 10) > 5);
+        bool IsError = (Mathf::Select(0, 10) > 8);
         if (!IsError)
         {
             // If we are ok then return random MD5 hash
-            Result = Common::MD5Hash(Common::RandomBytes(8));
+            Result = Crypto::Hash(Digests::MD5(), Crypto::RandomBytes(8));
         }
         else
         {
@@ -34,27 +34,27 @@ Async<std::string> GetHash()
         }
     });
     
-    // Return async object that will
+    // Return a promise object that will
     // be resolved in approx 40 ms
     return Result;
 }
-Async<bool> SetHash(const std::string& Value)
+Promise<bool> SetHash(const std::string& Value)
 {
-    // Create async object that returns bool
-    Async<bool> Result;
+    // Create a promise object that returns bool
+    Promise<bool> Result;
     
     // Set timeout of 100 ms to current scheduler because writes are
     // often longer than reads
     Schedule::Get()->SetTimeout(100, [Result, Value]() mutable
     {
         // Random chance of error
-        bool IsError = (Mathf::Select(0, 10) > 5);
+        bool IsError = (Mathf::Select(0, 10) > 8);
         
-        // Set result of async object
+        // Set result of a promise object
         Result = IsError;
     });
     
-    // Return async object that will
+    // Return a promise object that will
     // be resolved in approx 100 ms
     return Result;
 }
@@ -69,7 +69,7 @@ int main()
         
         // Make scheduler work singlethreaded
         Schedule::Desc Policy;
-        Policy.Async = false;
+        Policy.Parallel = false;
 
         // Start scheduler
         Schedule* Queue = Schedule::Get();
@@ -96,7 +96,7 @@ int main()
                     return -1;
                 
                 // Try set and coawait hash
-                bool Result = Coawait(SetHash(Common::MD5Hash(Hash)));
+                bool Result = Coawait(SetHash(Crypto::Hash(Digests::MD5(), Hash)));
                 
                 // If we got error then we return -2
                 if (!Result)
@@ -108,23 +108,23 @@ int main()
             {
                 // Log result based on returned code
                 if (Code == -1)
-                    Debug->WriteLine("hash-get-err");
+                    Debug->WriteLine("cannot fetch hash");
                 else if (Code == -2)
-                    Debug->WriteLine("hash-set-err");
+                    Debug->WriteLine("cannot update hash");
                 else
-                    Debug->WriteLine("hash-set");
+                    Debug->WriteLine("updated hash");
             });
         }
         
         // Start coasync/coawait testing
-        Debug->WriteLine("test-start");
+        Debug->WriteLine("test start");
         
         // Process incoming tasks while there
         // are any
         while (Queue->Dispatch());
         
         // End testing
-        Debug->WriteLine("test-end");
+        Debug->WriteLine("test end");
         
         // Hold execution
         Debug->Read(1);
