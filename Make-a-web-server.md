@@ -43,12 +43,12 @@ public:
         // it can route requests to different sites from
         // different listeners. It also contains basic
         // connection configurations including SSL data.
-        HTTP::MapRouter* Router = new HTTP::MapRouter();
+        HTTP::MapRouter* Router = TH_NEW(HTTP::MapRouter);
 
-        // Listen to http://127.0.0.1:80 from all hosts (*),
+        // Listen to http://127.0.0.1:8080 from all hosts (*),
         // every listener can also be bound to specific Host
         // requested by HTTP connection.
-        Router->Listen("127.0.0.1", 80);
+        Router->Listen("127.0.0.1", 8080);
         
         // Sites are also bound to Host header of HTTP
         // connection, here we specify that this site
@@ -94,7 +94,7 @@ public:
         // processed in any way, Base is root route: "/"
         Site->Base->Callbacks.Access = [](HTTP::Connection* Base)
         {
-            TH_TRACE("[myapp] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
+            TH_DEBUG("[myapp] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
                 Base->Response.StatusCode,
                 Base->Request.Method,
                 Base->Request.Where.c_str(),
@@ -133,7 +133,7 @@ public:
             return Stop();
         }
 
-        TH_INFO("[myapp] listening for http://127.0.0.1:80");
+        TH_INFO("[myapp] listening for http://127.0.0.1:8080");
     }
     void CloseEvent() override
     {
