@@ -14,6 +14,7 @@
 + [Create a window](https://github.com/romanpunia/tomahawk/wiki/Create-a-window)
 + [First quad](https://github.com/romanpunia/tomahawk/wiki/First-quad)
 + [Game scene](https://github.com/romanpunia/tomahawk/wiki/Game-scene)
++ [GUI usage example](https://github.com/romanpunia/tomahawk/wiki/GUI-usage-example)
 
 *More to come...*
 
