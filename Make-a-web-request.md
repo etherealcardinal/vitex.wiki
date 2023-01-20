@@ -69,12 +69,10 @@ int main()
             // server's response, but only headers section
             HTTP::ResponseFrame* Response;
 
-            // Create a client with 1000 ms read/write timeout
-            HTTP::Client* Client = new HTTP::Client(1000);
-            // Connect to remote server with our hostname, second
-            // argument stands for async mode, in coasync we can
-            // use Coawait to wait for Async<T> without blocking
-            if (Coawait(Client->Connect(&Address, true)) < 0)
+            // Create a client with 5000 ms read/write timeout
+            HTTP::Client* Client = new HTTP::Client(5000);
+            // Connect to remote server with our hostname
+            if (Coawait(Client->Connect(&Address)) < 0)
             {
                 // For this example we assume that server is online
                 Debug->WriteLine("[err] cannot connect to host");
