@@ -28,7 +28,7 @@ public:
     virtual ~MyGame() override = default;
     void Initialize() override
     {
-        Async<Texture2D*> Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
+        Promise<Texture2D*> Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
         Model* Cube = Content->Load<Model>("cube.xml"); // Try to load a model object from ./content/cube.xml
 
         if (!Cube)
@@ -193,7 +193,7 @@ public:
                 Activity->Message.Result([this](int Button)
                 {
                     if (Button == 2) // If button pressed was with id #2 (Yes) then exit
-                        Stop(); // Exit with code 0x0
+                    Stop(); // Exit with code 0x0
                 }); // Await for results (non-blocking)
                 break;
             default:
