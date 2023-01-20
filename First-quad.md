@@ -140,7 +140,7 @@ int main()
     {
         Application::Desc Init;
         // Disable VSync to see how it goes
-        Init.GraphicsDevice.VSyncMode = VSync::None;
+        Init.GraphicsDevice.VSyncMode = VSync::Off;
         // Window width is 500
         Init.Activity.Width = 500;
         // Window height is 500
