@@ -6,7 +6,7 @@
 
 # Grid test
 
-Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be shown. You can adjust amount of cubes and materials as well as spacing between cubes. By pressing \<E\> you can move all cubes in radius of 50 units towards camera's position.
+Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be shown. You can adjust amount of cubes and materials as well as spacing between cubes. By pressing \<E\> you can move all cubes in radius of 50 units towards camera's position. It may take a while to exit a program because it may need to delete large amounts of data.
 
 This program will show how to create a grid test game scene:
 ```cpp
@@ -130,3 +130,10 @@ int main()
 
 You will have to create a ./content folder near executable file with one file:
 + **cube.xml** [required](https://github.com/romanpunia/tomahawk/wiki/Game-scene#Assets)
+
+# P.S.
+
+This test actually hits around 60 FPS when there are 512,001 entities in the scene (Grid = 40.0f). Machine specifications:
++ GPU -> RTX 3080 Ti
++ CPU -> AMD Ryzen 9 7900X
++ RAM -> 64 GB of 4800 Mhz
