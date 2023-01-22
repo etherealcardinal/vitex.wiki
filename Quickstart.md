@@ -24,10 +24,22 @@ int main()
         // but it is recommended to use a singleton
         Console* Debug = Console::Get();
 
-        // Show console
+        // Show console, all logging messages will be colored
         Debug->Show();
 
-        // Output some text
+        // Output debug message
+        TH_DEBUG("[app] a debug message");
+
+        // Output info message
+        TH_INFO("[app] an informational message");
+
+        // Output error/warning message
+        TH_WARN("[app] a warning message");
+
+        // Output error/fatal/failure message
+        TH_ERR("[app] an error message");
+
+        // Output some test text that is not part of logging system (won't be colored and won't call any log callbacks)
         Debug->WriteLine("Hello, world!");
 
         // Tell console to read some input
