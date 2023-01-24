@@ -184,15 +184,9 @@ int main()
         // How much memory we want to allocate for each coroutine (1 MB default)
         Interface.Stack = 1024 * 1024;
         // Frame rate lock, zero means no lock
-        Interface.Framerate = 0.0;
-        // Delta time range max, delta time uses
-        // min and max limits to identify how much
-        // it should change from 1. in this case, if we run at 60 fps
-        // delta time will be 1.0, if we got 120 fps,
-        // delta will go to 0.5 and so on
-        Interface.MaxFrames = 60.0;
-        // Delta time range min
-        Interface.MinFrames = 10.0;
+        Interface.Framerate.Limit = 0.0f;
+        // Frame rate that must be maintained for fixed step update
+        Interface.Framerate.Stable = 120.0f;
         // Specify what modules do you want not to be nullptr
         Interface.Usage = (size_t)(
             ApplicationSet::GraphicsSet | // Initialize renderer API
