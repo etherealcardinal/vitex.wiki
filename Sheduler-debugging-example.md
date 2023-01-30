@@ -3,6 +3,8 @@
 + **OpenGL**
 + **SDL2**
 
+Debugging a sheduler may be useful in case of undesired behaviour of task execution. For example, when there is a task that blocks sheduler execution or produces too many sub-tasks.
+
 The following program shows a window and a console that outputs current scheduler state:
 
 # Sheduler debugging example
