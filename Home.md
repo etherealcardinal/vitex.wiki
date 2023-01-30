@@ -16,6 +16,7 @@
 + [Game scene](https://github.com/romanpunia/tomahawk/wiki/Game-scene)
 + [3D grid test](https://github.com/romanpunia/tomahawk/wiki/3D-grid-test)
 + [GUI usage example](https://github.com/romanpunia/tomahawk/wiki/GUI-usage-example)
++ [Sheduler debugging example](https://github.com/romanpunia/tomahawk/wiki/Sheduler-debugging-example)
 
 *More to come...*
 
