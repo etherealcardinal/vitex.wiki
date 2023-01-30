@@ -1,0 +1,209 @@
+# Requirements
++ **D3D11**
++ **OpenGL**
++ **SDL2**
+
+The following program shows a window and a console that outputs current scheduler state:
+
+# Sheduler debugging example
+
+```cpp
+#include <tomahawk/tomahawk.h>
+
+using namespace Tomahawk::Core;
+using namespace Tomahawk::Compute;
+using namespace Tomahawk::Engine;
+using namespace Tomahawk::Graphics;
+using namespace Tomahawk::Script;
+
+class MyApp : public Application
+{
+public:
+    explicit MyApp(Desc* Conf) : Application(Conf)
+    {
+    }
+    virtual ~MyApp() = default;
+    void Initialize() override
+    {
+        OS::SetLogActive(false); // Disable system log
+        Queue()->SetTask([]() // Enqueue task that will be executed when scheduler becomes active
+        {
+            new std::thread([]() // Start a new thread using heap (to avoid std::terminate)
+            {
+                std::map<std::thread::id, std::pair<bool, Schedule::ThreadDebug>> Threads; // Current state
+                std::queue<Schedule::ThreadDebug> Enqueued; // Updates to current state
+                std::mutex Mutex; // Synchronization
+
+                Console* Output = Console::Get(); // Show console
+                Output->Show();
+        
+                Schedule* Queue = Schedule::Get(); // Set a thread debug callback
+                Queue->SetDebugCallback([&Enqueued, &Mutex](const Schedule::ThreadDebug& Data)
+                {
+                    std::unique_lock<std::mutex> Unique(Mutex);
+                    Enqueued.push(Data); // Add update to queue (thread-safe)
+                });
+
+                while (Queue->IsPresentAndActive()) // Will be active when sheduler is active
+                {
+                    std::queue<Schedule::ThreadDebug> Pending; // Swap queues to unlock the mutex as fast as possible
+                    {
+                        std::unique_lock<std::mutex> Unique(Mutex);
+                        Pending.swap(Enqueued);
+                    }
+
+                    if (Pending.empty()) // Sleep for 10 ms if there are no updates
+                    {
+                        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                        continue;
+                    }
+
+                    while (!Pending.empty()) // Apply all updates to current state
+                    {
+                        auto& Data = Pending.front();
+                        auto& Thread = Threads[Data.Id];
+                        Thread.second.State = Data.State;
+                        Thread.second.Type = Data.Type;
+                        Thread.second.Tasks += Data.Tasks; // Append tasks count
+                        if (Data.Tasks > 0) // Set as updated if this thread has processed some tasks
+                            Thread.first = true;
+                        Pending.pop();
+                    }
+
+                    uint32_t Width = 0;
+                    Output->GetSize(&Width, nullptr); // Get console width
+                    Output->SetCursor(0, 0); // Set console cursor to start
+
+                    for (auto& Next : Threads)
+                    {
+                        const char* Type;
+                        switch (Next.second.second.Type) // Get thread name from type
+                        {
+                            case Difficulty::Coroutine:
+                                Type = "COROUTINE";
+                                break;
+                            case Difficulty::Light:
+                                Type = "LIGHT";
+                                break;
+                            case Difficulty::Heavy:
+                                Type = "HEAVY";
+                                break;
+                            case Difficulty::Clock:
+                                Type = "CLOCK";
+                                break;
+                            default:
+                                Type = "UNKNOWN";
+                                break;
+                        }
+
+                        const char* State;
+                        switch (Next.second.second.State) // Get thread status and paint text with color dependant on the state
+                        {
+                            case Schedule::ThreadTask::Spawn:
+                                State = "SPAWN";
+                                Output->ColorBegin(StdColor::Gray);
+                                break;
+                            case Schedule::ThreadTask::EnqueueTimer:
+                                State = "ENQUEUE (TIMER)";
+                                Output->ColorBegin(StdColor::Magenta);
+                                break;
+                            case Schedule::ThreadTask::EnqueueCoroutine:
+                                State = "ENQUEUE (COROUTINE)";
+                                Output->ColorBegin(StdColor::Magenta);
+                                break;
+                            case Schedule::ThreadTask::EnqueueTask:
+                                State = "ENQUEUE (TASK)";
+                                Output->ColorBegin(StdColor::Magenta);
+                                break;
+                            case Schedule::ThreadTask::ConsumeCoroutine:
+                                State = "CONSUME (COROUTINE)";
+                                Output->ColorBegin(StdColor::DarkBlue);
+                                break;
+                            case Schedule::ThreadTask::ProcessTimer:
+                                State = "PROCESS (TIMER)";
+                                Output->ColorBegin(StdColor::Green);
+                                break;
+                            case Schedule::ThreadTask::ProcessCoroutine:
+                                State = "PROCESS (COROUTINE)";
+                                Output->ColorBegin(StdColor::Green);
+                                break;
+                            case Schedule::ThreadTask::ProcessTask:
+                                State = "PROCESS (TASK)";
+                                Output->ColorBegin(StdColor::Green);
+                                break;
+                            case Schedule::ThreadTask::Awake:
+                                State = "AWAKE";
+                                Output->ColorBegin(StdColor::Red);
+                                break;
+                            case Schedule::ThreadTask::Sleep:
+                                State = "SLEEP";
+                                Output->ColorBegin(Next.second.first ? StdColor::Red : StdColor::Gray); // If has changed and went to sleep then paint red
+                                break;
+                            case Schedule::ThreadTask::Despawn:
+                                State = "DESPAWN";
+                                Output->ColorBegin(StdColor::Gray);
+                                break;
+                            default:
+                                State = "UNKNOWN";
+                                Output->ColorBegin(StdColor::Gray);
+                                break;
+                        }
+
+                        std::string Line = Form("THREAD [%s] %s -> %llu", Type, State, (uint64_t)Next.second.second.Tasks).R(); // Make a line thread N
+                        while (Line.size() < Width - 1) // Depending on width of console add padding to replace old characters
+                            Line.push_back(' ');
+
+                        Next.second.first = false; // Set thread as unchanged
+                        Output->WriteLine(Line); // Write output
+                        Output->ColorEnd(); // Stop text painting
+                    }
+
+                    Output->FlushWrite(); // Flush writing
+                }
+                Queue->SetDebugCallback(nullptr); // Disable debug callback
+            });
+        });
+    
+        // This is optional to see how this interval is going to be executed
+        Queue()->SetInterval(150, []() // Run once in 150 ms
+        {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Sleep for 100 ms (work emulation)
+        });
+    }
+    void Dispatch(Timer* Time) override
+    {
+        if (Activity->IsKeyDownHit(KeyCode::ESCAPE))
+            Stop();
+    }
+    void Publish(Timer* Time) override
+    {
+        Renderer->Clear(0, 0, 0);
+        Renderer->ClearDepth();
+        Renderer->Submit();
+    }
+    void WindowEvent(WindowState NewState, int X, int Y) override
+    {
+        switch (NewState)
+        {
+            case WindowState::Resize:
+                Renderer->ResizeBuffers((unsigned int)X, (unsigned int)Y);
+                break;
+            case WindowState::Close:
+                Stop();
+                break;
+        }
+    }
+};
+
+int main()
+{
+    Application::Desc Interface;
+    Interface.Activity.Centered = true;
+
+    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
+    int ExitCode = Application::StartApp<MyApp>(&Interface);
+    Tomahawk::Uninitialize();
+
+    return ExitCode;
+}
+```
