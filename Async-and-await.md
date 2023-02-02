@@ -8,6 +8,7 @@ This program shows how to make a async/await based app:
 
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
