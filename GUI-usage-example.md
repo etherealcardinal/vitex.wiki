@@ -12,6 +12,8 @@ Embedded GUI library allows HTML and CSS usage, as well as MVC bindings, also th
 This program will show how to create a simple GUI:
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/engine.h>
+#include <tomahawk/engine/renderers.h>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
@@ -84,16 +86,16 @@ public:
     void Dispatch(Timer* Time) override
     {
         static double Timeout = 0.0; // Save last time we updated the GUI
-        if (Time->GetElapsedTime() - Timeout > 500.0) // If last time we updated the GUI was later than 500 ms then perform update
+        if (Time->GetElapsedMills() - Timeout > 500.0) // If last time we updated the GUI was later than 500 ms then perform update
         {
             std::string HTML = Form(
                 "<p>%i <span>fps</span></p>"
                 "<p>%f <span>ms</span></p>",
-                (int)Time->GetFrameCount(),
-                Time->GetTimeStep() * 1000.0).R(); // Generate two text elements with FPS and frame time
+                (int)Time->GetFrames(),
+                Time->GetStep() * 1000.0).R(); // Generate two text elements with FPS and frame time
 
             GetGUI()->ReplaceHTML(".metrics", HTML); // Fetch current GUI context and replace inner HTML of element that is matching ".metrics" selector
-            Timeout = Time->GetElapsedTime(); // Save last updated time
+            Timeout = Time->GetElapsedMills(); // Save last updated time
         }
 
         Scene->Dispatch(Time);
