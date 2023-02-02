@@ -8,6 +8,9 @@ Async request managment is not as simple as blocking. Here we have a multiplexer
 Following program shows how to make HTTP requests using non-blocking sockets:
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/engine.h>
+#include <tomahawk/core/network.h>
+#include <tomahawk/network/http.h>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Network;
@@ -71,8 +74,8 @@ int main()
 
             // Create a client with 5000 ms read/write timeout
             HTTP::Client* Client = new HTTP::Client(5000);
-            // Connect to remote server with our hostname
-            if (Coawait(Client->Connect(&Address)) < 0)
+            // Connect to remote server with our hostname (async = true)
+            if (Coawait(Client->Connect(&Address, true)) < 0)
             {
                 // For this example we assume that server is online
                 Debug->WriteLine("[err] cannot connect to host");
