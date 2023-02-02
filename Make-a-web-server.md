@@ -7,6 +7,9 @@
 Following program shows how to create a simple HTTP server that can for example process API requests.
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/engine.h> // Will add engine module (application top-level functions)
+#include <tomahawk/core/network.h> // Will add network module (raw protocol socket functions)
+#include <tomahawk/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
 #include <csignal>
 
 using namespace Tomahawk::Core;
