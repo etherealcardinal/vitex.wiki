@@ -9,6 +9,7 @@ The following program shows how to open a window with content managment and grap
 
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/engine.h>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
