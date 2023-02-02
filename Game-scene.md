@@ -12,6 +12,8 @@ Scene will have a textured non-movable floor, textured cube with physics that wi
 This program will show how to create a simple game scene:
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/engine/components.h> // Will add components module (built-in components)
+#include <tomahawk/engine/renderers.h> // Will add renderers module (built-in renderers)
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
