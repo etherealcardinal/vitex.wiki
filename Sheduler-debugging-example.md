@@ -11,6 +11,7 @@ The following program shows a window and a console that outputs current schedule
 
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/engine.h>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
