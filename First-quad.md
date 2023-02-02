@@ -9,6 +9,7 @@
 This program will show how to create a simple quad using immediate mode rendering:
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/engine.h>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
@@ -42,7 +43,7 @@ public:
         float M = (TH_LEFT_HANDED ? 1.0f : -1.0f);
         // Calculate some positions to animate the
         // resulting quad because why not
-        float T = (float)Time->GetElapsedTime() * 0.001f;
+        float T = (float)Time->GetElapsed() * 0.001f;
         float X = sin(T), Y = cos(T), Z = sin(T / 2.0f);
 
         // Set output window as render target
@@ -63,10 +64,10 @@ public:
             // in this case, we set translation
             // to X, Y, 0, scale to 0.5, 0.5, 0.5
             // and rotation Z to Z.
-            //Renderer->ImTransform(
-                //Matrix4x4::CreateTranslation(Vector3(X, Y)) *
-                //Matrix4x4::CreateScale(0.5) *
-                //Matrix4x4::CreateRotationZ(Z));
+            Renderer->ImTransform(
+                Matrix4x4::CreateTranslation(Vector3(X, Y)) *
+                Matrix4x4::CreateScale(0.5) *
+                Matrix4x4::CreateRotationZ(Z));
 
             // Emit a vertex, this system doesn't
             // use indices, so we have to make 6
