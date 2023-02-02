@@ -11,12 +11,14 @@ Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be sho
 This program will show how to create a grid test game scene:
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/engine.h>
+#include <tomahawk/engine/components.h>
+#include <tomahawk/engine/renderers.h>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Compute;
 using namespace Tomahawk::Engine;
 using namespace Tomahawk::Graphics;
-using namespace Tomahawk::Script;
 
 class MyGame : public Application
 {
@@ -77,7 +79,7 @@ public:
                 Transform* Where = Item->GetEntity()->GetTransform();
                 const Vector3& From = Where->GetPosition();
                 Vector3 Direction = (To - From).sNormalize(); // Direction between camera and entity position
-                Where->Move(Direction * (float)Time->GetDeltaTime()); // Move entity in selected direction
+                Where->Move(Direction * (float)Time->GetStep() * 30.0f); // Move entity in selected direction
             }
         }
 
