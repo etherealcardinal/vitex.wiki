@@ -9,6 +9,8 @@ You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) webs
 Following program shows how to make HTTP upgrade request for websocket and lifetime management using non-blocking sockets:
 ```cpp
 #include <tomahawk/tomahawk.h>
+#include <tomahawk/core/network.h>
+#include <tomahawk/network/http.h>
 
 using namespace Tomahawk::Core;
 using namespace Tomahawk::Network;
@@ -43,7 +45,7 @@ int main()
             // set socket timeout to zero which means
             // no timeout
             HTTP::Client* Client = new HTTP::Client(0);
-            if (Coawait(Client->Connect(&Address)) >= 0)
+            if (Coawait(Client->Connect(&Address, true)) >= 0)
             {
                 // Here we are requesting a websocket context
                 // it will be created if it was not already
