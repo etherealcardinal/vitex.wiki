@@ -8,7 +8,6 @@ Async request managment is not as simple as blocking. Here we have a multiplexer
 Following program shows how to make HTTP requests using non-blocking sockets:
 ```cpp
 #include <tomahawk/tomahawk.h>
-#include <tomahawk/core/engine.h>
 #include <tomahawk/core/network.h>
 #include <tomahawk/network/http.h>
 
