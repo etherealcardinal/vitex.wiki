@@ -7,7 +7,7 @@ None
 This program shows how to make a hello world app:
 
 ```cpp
-// This header file automatically includes everything
+// This header file includes only library init/deinit and core module
 #include <tomahawk/tomahawk.h>
 
 using namespace Tomahawk::Core;
