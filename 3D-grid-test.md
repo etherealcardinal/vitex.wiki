@@ -10,15 +10,15 @@ Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be sho
 
 This program will show how to create a grid test game scene:
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/engine.h>
-#include <tomahawk/engine/components.h>
-#include <tomahawk/engine/renderers.h>
+#include <edge/edge.h>
+#include <edge/core/engine.h>
+#include <edge/engine/components.h>
+#include <edge/engine/renderers.h>
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Compute;
-using namespace Tomahawk::Engine;
-using namespace Tomahawk::Graphics;
+using namespace Edge::Core;
+using namespace Edge::Compute;
+using namespace Edge::Engine;
+using namespace Edge::Graphics;
 
 class MyGame : public Application
 {
@@ -120,9 +120,9 @@ int main()
     Init.Activity.Maximized = true;
     Init.Environment = "content";
 
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
+    Edge::Initialize((uint32_t)Edge::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init);
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return ExitCode;
 }
@@ -131,7 +131,7 @@ int main()
 # Assets
 
 You will have to create a ./content folder near executable file with one file:
-+ **cube.xml** [required](https://github.com/romanpunia/tomahawk/wiki/Game-scene#Assets)
++ **cube.xml** [required](https://github.com/romanpunia/edge/wiki/Game-scene#Assets)
 
 # P.S.
 
