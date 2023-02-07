@@ -8,13 +8,13 @@
 
 This program will show how to create a simple quad using immediate mode rendering:
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/engine.h>
+#include <edge/edge.h>
+#include <edge/core/engine.h>
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Compute;
-using namespace Tomahawk::Engine;
-using namespace Tomahawk::Graphics;
+using namespace Edge::Core;
+using namespace Edge::Compute;
+using namespace Edge::Engine;
+using namespace Edge::Graphics;
 
 // Application basis
 class MyApp : public Application
@@ -40,7 +40,7 @@ public:
         // differ between OpenGL and D3D because it is a simple
         // immediate renderer that doesn't do any coodinate system
         // adjustments
-        float M = (TH_LEFT_HANDED ? 1.0f : -1.0f);
+        float M = (ED_LEFT_HANDED ? 1.0f : -1.0f);
         // Calculate some positions to animate the
         // resulting quad because why not
         float T = (float)Time->GetElapsed() * 0.001f;
@@ -137,7 +137,7 @@ public:
 int main()
 {
     // Init
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
+    Edge::Initialize((uint32_t)Edge::Preset::Game);
     {
         Application::Desc Init;
         // Disable VSync to see how it goes
@@ -158,7 +158,7 @@ int main()
         App->Release();
     }
     // Deinit
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return 0;
 }
