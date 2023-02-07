@@ -8,16 +8,16 @@ You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) webs
 
 Following program shows how to make HTTP upgrade request for websocket and lifetime management using non-blocking sockets:
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/network.h>
-#include <tomahawk/network/http.h>
+#include <edge/edge.h>
+#include <edge/core/network.h>
+#include <edge/network/http.h>
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Network;
+using namespace Edge::Core;
+using namespace Edge::Network;
 
 int main()
 {
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::App);
+    Edge::Initialize((uint32_t)Edge::Preset::App);
     {
         // Basically, same stuff we did in HTTP request example
         Console* Debug = Console::Get();
@@ -150,7 +150,7 @@ int main()
         Debug->Read(1);
         Debug->Release();
     }
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return 0;
 }
