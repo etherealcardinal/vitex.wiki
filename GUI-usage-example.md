@@ -11,14 +11,14 @@ Embedded GUI library allows HTML and CSS usage, as well as MVC bindings, also th
 
 This program will show how to create a simple GUI:
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/engine.h>
-#include <tomahawk/engine/renderers.h>
+#include <edge/edge.h>
+#include <edge/core/engine.h>
+#include <edge/engine/renderers.h>
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Compute;
-using namespace Tomahawk::Engine;
-using namespace Tomahawk::Graphics;
+using namespace Edge::Core;
+using namespace Edge::Compute;
+using namespace Edge::Engine;
+using namespace Edge::Graphics;
 
 class MyGame : public Application
 {
@@ -35,7 +35,7 @@ public:
         auto* UI = System->AddRenderer<Renderers::UserInterface>()->GetContext(); // Add UI renderer and fetch it's context
 
         UI->LoadFontFace("https://fonts.gstatic.com/s/audiowide/v16/l7gdbjpo0cum0ckerWCdlg_O.woff2"); // Try to load a font-face from remote URL (there is no embedded font so it must be present in order to render any text)
-        UI->AddCSS(TH_STRINGIFY(
+        UI->AddCSS(ED_STRINGIFY(
             .quad {
                 width: 100%;
                 height: 100%;
@@ -76,7 +76,7 @@ public:
                 from { }
                 to { transform: rotateZ(360deg); }
             })); // Create a new DOM and apply this CSS on it (returns updated DOM); will add <style> tag to <head>; you can also load a CSS file which will add <link> to <head>
-        UI->EvalHTML(TH_STRINGIFY(
+        UI->EvalHTML(ED_STRINGIFY(
             <div class="quad">
                 <quad></quad>
             </div>
@@ -136,9 +136,9 @@ int main()
     Init.Activity.Maximized = true;
     Init.Activity.Title = "Demo";
 
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
+    Edge::Initialize((uint32_t)Edge::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init);
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return ExitCode;
 }
