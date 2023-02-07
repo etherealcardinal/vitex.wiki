@@ -11,15 +11,15 @@ Scene will have a textured non-movable floor, textured cube with physics that wi
 
 This program will show how to create a simple game scene:
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/engine/components.h> // Will add components module (built-in components)
-#include <tomahawk/engine/renderers.h> // Will add renderers module (built-in renderers)
+#include <edge/edge.h>
+#include <edge/engine/components.h> // Will add components module (built-in components)
+#include <edge/engine/renderers.h> // Will add renderers module (built-in renderers)
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Compute;
-using namespace Tomahawk::Engine;
-using namespace Tomahawk::Graphics;
-using namespace Tomahawk::Script;
+using namespace Edge::Core;
+using namespace Edge::Compute;
+using namespace Edge::Engine;
+using namespace Edge::Graphics;
+using namespace Edge::Script;
 
 class MyGame : public Application
 {
@@ -213,9 +213,9 @@ int main()
     Init.Activity.Title = "Demo";
     Init.Environment = "content"; // Directory to load content from
 
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
+    Edge::Initialize((uint32_t)Edge::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init); // Easier way to start an app (will create and destroy), also returns exit code that can be used
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return ExitCode;
 }
