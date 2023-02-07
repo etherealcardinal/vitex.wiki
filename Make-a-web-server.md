@@ -6,15 +6,15 @@
 
 Following program shows how to create a simple HTTP server that can for example process API requests.
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/engine.h> // Will add engine module (application top-level functions)
-#include <tomahawk/core/network.h> // Will add network module (raw protocol socket functions)
-#include <tomahawk/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
+#include <edge/edge.h>
+#include <edge/core/engine.h> // Will add engine module (application top-level functions)
+#include <edge/core/network.h> // Will add network module (raw protocol socket functions)
+#include <edge/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
 #include <csignal>
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Engine;
-using namespace Tomahawk::Network;
+using namespace Edge::Core;
+using namespace Edge::Engine;
+using namespace Edge::Network;
 
 class MyApp : public Application
 {
@@ -46,7 +46,7 @@ public:
         // it can route requests to different sites from
         // different listeners. It also contains basic
         // connection configurations including SSL data.
-        HTTP::MapRouter* Router = TH_NEW(HTTP::MapRouter);
+        HTTP::MapRouter* Router = ED_NEW(HTTP::MapRouter);
 
         // Listen to http://127.0.0.1:8080 from all hosts (*),
         // every listener can also be bound to specific Host
@@ -97,7 +97,7 @@ public:
         // processed in any way, Base is root route: "/"
         Site->Base->Callbacks.Access = [](HTTP::Connection* Base)
         {
-            TH_DEBUG("[myapp] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
+            ED_DEBUG("[myapp] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
                 Base->Response.StatusCode,
                 Base->Request.Method,
                 Base->Request.Where.c_str(),
@@ -123,7 +123,7 @@ public:
         // is active (not thread safe)
         if (!Server->Configure(Router))
         {
-            TH_ERR("[myapp] cannot prepare server");
+            ED_ERR("[myapp] cannot prepare server");
             return Stop();
         }
 
@@ -132,21 +132,21 @@ public:
         // some reason, mainly permissions related.
         if (!Server->Listen())
         {
-            TH_ERR("[myapp] cannot listen for connection");
+            ED_ERR("[myapp] cannot listen for connection");
             return Stop();
         }
 
-        TH_INFO("[myapp] listening for http://127.0.0.1:8080");
+        ED_INFO("[myapp] listening for http://127.0.0.1:8080");
     }
     void CloseEvent() override // Called before destructor, when scheduler is still active
     {
-        TH_CLEAR(Server); // Release server here otherwise we could get stuck because scheduler won't be active
+        ED_CLEAR(Server); // Release server here otherwise we could get stuck because scheduler won't be active
     }
 };
 
 int main()
 {
-    Tomahawk::Initialize((uint64_t)Tomahawk::Preset::App);
+    Edge::Initialize((uint64_t)Edge::Preset::App);
     {
         Application::Desc Interface;
         Interface.Usage = (size_t)ApplicationSet::NetworkSet;
@@ -154,9 +154,9 @@ int main()
 
         auto* App = new MyApp(&Interface);
         App->Start();
-        TH_RELEASE(App);
+        ED_RELEASE(App);
     }
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return 0;
 }
