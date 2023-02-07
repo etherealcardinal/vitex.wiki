@@ -7,11 +7,11 @@
 This program shows how to make a async/await based app:
 
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
+#include <edge/edge.h>
+#include <edge/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Compute;
+using namespace Edge::Core;
+using namespace Edge::Compute;
 
 Promise<std::string> GetHash()
 {
@@ -62,7 +62,7 @@ Promise<bool> SetHash(const std::string& Value)
 
 int main()
 {
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::App);
+    Edge::Initialize((uint32_t)Edge::Preset::App);
     {
         // Show the Console
         Console* Debug = Console::Get();
@@ -134,7 +134,7 @@ int main()
         Queue->Release();
         Debug->Release();
     }
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return 0;
 }
