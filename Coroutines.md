@@ -7,13 +7,13 @@ None
 This program shows how to make a coroutine based app:
 
 ```cpp
-#include <tomahawk/tomahawk.h>
+#include <edge/edge.h>
 
-using namespace Tomahawk::Core;
+using namespace Edge::Core;
 
 int main()
 {
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::App);
+    Edge::Initialize((uint32_t)Edge::Preset::App);
     {
         // Show the Console
         Console* Debug = Console::Get();
@@ -71,7 +71,7 @@ int main()
         State->Release();
         Debug->Release();
     }
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return 0;
 }
