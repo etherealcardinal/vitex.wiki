@@ -7,16 +7,16 @@
 Async request managment is not as simple as blocking. Here we have a multiplexer, it is used to process incoming sockets, if some non-blocking socket needs to read/write something and while this operation, it rejects, then it goes straight to multiplexer which uses some of polling methods like select, poll/WSAPoll, kqueue, epoll or iocp. When multiplexer receives a signal that informs about socket operation state, it notifies socket and make this operation, this goes until there are no more read/write requests from socket, if that happens Multiplexer just drops this socket. Management of async IO operations is based on callbacks, it's quite hard to make some complex logic out of it run smoothly, especially when debugging.
 Following program shows how to make HTTP requests using non-blocking sockets:
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/network.h>
-#include <tomahawk/network/http.h>
+#include <edge/edge.h>
+#include <edge/core/network.h>
+#include <edge/network/http.h>
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Network;
+using namespace Edge::Core;
+using namespace Edge::Network;
 
 int main()
 {
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::App);
+    Edge::Initialize((uint32_t)Edge::Preset::App);
     {
         Console* Debug = Console::Get();
         Debug->Show();
@@ -133,7 +133,7 @@ int main()
         // Destroy console
         Debug->Release();
     }
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return 0;
 }
