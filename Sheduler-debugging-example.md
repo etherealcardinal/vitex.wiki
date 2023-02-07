@@ -10,14 +10,14 @@ The following program shows a window and a console that outputs current schedule
 # Sheduler debugging example
 
 ```cpp
-#include <tomahawk/tomahawk.h>
-#include <tomahawk/core/engine.h>
+#include <edge/edge.h>
+#include <edge/core/engine.h>
 
-using namespace Tomahawk::Core;
-using namespace Tomahawk::Compute;
-using namespace Tomahawk::Engine;
-using namespace Tomahawk::Graphics;
-using namespace Tomahawk::Script;
+using namespace Edge::Core;
+using namespace Edge::Compute;
+using namespace Edge::Engine;
+using namespace Edge::Graphics;
+using namespace Edge::Script;
 
 class MyApp : public Application
 {
@@ -203,9 +203,9 @@ int main()
     Application::Desc Interface;
     Interface.Activity.Centered = true;
 
-    Tomahawk::Initialize((uint32_t)Tomahawk::Preset::Game);
+    Edge::Initialize((uint32_t)Edge::Preset::Game);
     int ExitCode = Application::StartApp<MyApp>(&Interface);
-    Tomahawk::Uninitialize();
+    Edge::Uninitialize();
 
     return ExitCode;
 }
