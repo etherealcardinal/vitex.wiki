@@ -141,7 +141,7 @@ int main()
 
 # Blocking streams
 
-In case if you just want to load a file from local storage, remote storage, or compressed .gz file and don't care about thread blocking then use \<OS::File\> API.
+In case if you just want to load a file from local storage, remote storage, or compressed .gz file and don't care about thread blocking then use \<OS::File\> API. Beware: WebStream is read-only.
 ```cpp
 #include <edge/edge.h>
 #include <edge/core/network.h>
