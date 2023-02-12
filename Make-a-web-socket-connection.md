@@ -144,7 +144,7 @@ int main()
         });
 
         while (Queue->IsActive())
-            Driver::Dispatch(200);
+            Multiplexer::Dispatch(200);
 
         Queue->Release();
         Debug->Read(1);
