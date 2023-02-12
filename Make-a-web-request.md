@@ -37,10 +37,10 @@ int main()
         Queue->Start(Policy);
 
         // this function will create all the
-        // needed data for Network::Driver,
+        // needed data for Network::Multiplexer,
         // we will use 1 event at most because
         // we have only one connection
-        Driver::Create(1);
+        Multiplexer::Create(1);
 
         // Request a new coroutine that
         // returns nothing (void), function
