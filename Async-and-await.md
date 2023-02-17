@@ -26,12 +26,12 @@ Promise<std::string> GetHash()
         if (!IsError)
         {
             // If we are ok then return random MD5 hash
-            Result = Crypto::Hash(Digests::MD5(), Crypto::RandomBytes(8));
+            Result.Set(Crypto::Hash(Digests::MD5(), Crypto::RandomBytes(8)));
         }
         else
         {
             // If we got error then return empty string
-            Result = "";
+            Result.Set("");
         }
     });
     
@@ -52,7 +52,7 @@ Promise<bool> SetHash(const std::string& Value)
         bool IsError = (Mathf::Select(0, 10) > 8);
         
         // Set result of a promise object
-        Result = IsError;
+        Result.Set(IsError);
     });
     
     // Return a promise object that will
