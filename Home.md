@@ -21,4 +21,4 @@
 *More to come...*
 
 # Fancy stuff
-There is also a [Sandbox app](https://github.com/romanpunia/sandbox) for this engine, it's a bit awkward but it does what it should. I didn't waste much time for GUI and UX/UI part of sandbox app, so as is. To build any of apps made with this engine from my repositories you need to clone them and place in one folder with Edge clone, CMake will find TH automatically. Also you can try out [Lynx web server](https://github.com/romanpunia/lynx) to see how it is managed, Lynx is **very simple in terms of project setup**.
+There is also a [Sandbox app](https://github.com/romanpunia/sandbox) for this engine, it's a bit awkward but it does what it should. I didn't waste much time for GUI and UX/UI part of sandbox app, so as is. To build any of apps made with this engine from my repositories you need to clone them and place in one folder with Edge clone, CMake will find edge automatically. Also you can try out [Lynx web server](https://github.com/romanpunia/lynx) to see how it is managed, Lynx is **very simple in terms of project setup**.
