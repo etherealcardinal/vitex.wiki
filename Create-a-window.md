@@ -57,11 +57,11 @@ public:
         // destroy the app by calling Stop()
         ED_INFO("[MyApp] loading some stuff...");
     }
-    void ScriptHook(VMGlobal* Global) override
+    void ScriptHook() override
     {
         // This function will be called after initialization,
         // if you specified AngelScript support. Here we can
-        // register VM interfaces using Script::VMGlobal object.
+        // register VM interfaces using Script::VirtualMachine object.
         // These interfaces are persistent for each Script::VMContext
         ED_INFO("[MyApp] registering my script API...");
     }
