@@ -46,13 +46,13 @@ public:
         // it can route requests to different sites from
         // different listeners. It also contains basic
         // connection configurations including SSL data.
-        HTTP::MapRouter* Router = ED_NEW(HTTP::MapRouter);
+        HTTP::MapRouter* Router = new HTTP::MapRouter();
 
         // Listen to http://127.0.0.1:8080 from all hosts (*),
         // every listener can also be bound to specific Host
         // requested by HTTP connection.
         Router->Listen("127.0.0.1", 8080);
-        
+
         // Sites are also bound to Host header of HTTP
         // connection, here we specify that this site
         // will be used if there are no other matches
@@ -81,7 +81,7 @@ public:
 
             // Add data to output content, this function also
             // does not send any data, just prepares it.
-            Base->Response.PutBuffer("Hello, World!");
+            Base->Response.Content.Assign("Hello, World!");
 
             // Finish is used to tell that we successfully
             // processed the request. Error means same but
