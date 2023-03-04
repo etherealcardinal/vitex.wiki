@@ -97,7 +97,7 @@ public:
             Where->SetScale(Vector3(50.0f, 1.0f, 50.0f)); // Set XYZ scale
 
             auto* Drawable = Floor->AddComponent<Components::Model>(); // Add a model component
-            Drawable->TexCoord = Vector2(-100.0f, 100.0f); // Set a texture scaling to map on object properly (negate X because original model has incorrect X texcoord)
+            Drawable->TexCoord = Vector2(50.0f, 50.0f); // Set a texture scaling to map on object properly
             Drawable->SetDrawable(Cube); // Set a model that should be drawn
             Drawable->SetMaterialAll(FloorMaterial); // Set floor material for each mesh of a model (if drawable is null or material is null then nothing will be drawn)
 
@@ -112,7 +112,6 @@ public:
             Where->SetPosition(Vector3(0.0f, 10.0f, 0.0f));
 
             auto* Drawable = Top->AddComponent<Components::Model>();
-            Drawable->TexCoord = Vector2(-4.0f, 4.0f);
             Drawable->SetDrawable(Cube);
             Drawable->SetMaterialAll(TopMaterial);
 
