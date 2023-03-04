@@ -62,7 +62,6 @@ public:
                     Next->GetTransform()->SetPosition(Vector3(X, Y, Z) * Radius); // Set position based on XYZ index
 
                     auto* Drawable = Next->AddComponent<Components::Model>();
-                    Drawable->TexCoord = Vector2(-4.0f, 4.0f);
                     Drawable->SetDrawable(Cube);
                     Drawable->SetMaterialAll(Scene->GetMaterial(Math<uint64_t>::Random(0, Materials))); // Use random material
                 }
