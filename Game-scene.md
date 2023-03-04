@@ -31,12 +31,23 @@ public:
     void Initialize() override
     {
         Promise<Texture2D*> Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
-        Model* Cube = Content->Load<Model>("cube.xml"); // Try to load a model object from ./content/cube.xml
+        /*
+            Try to load a model object from ./content/cube.obj,
+            Edge likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
+            but if it cannot recognize it like in this case it will use Assimp to
+            convert from provided format to internal on the fly. If you want to speedup
+            loading times then you must convert external format to internal using
+            Edge::Engine::Processors::Model::Import(...) to get a Schema* then you
+            could save it to some file using content manager (will also load skinned models),
+            to load animation data for skinned models you must call Edge::Engine::Processors::SkinModel::ImportAnimation(...),
+            save it then like you saved the mesh.
+        */
+        Model* Cube = Content->Load<Model>("cube.obj");
 
         if (!Cube)
             return Stop(1); // Exit with code 0x1 if there is no model to show
 
-        SceneGraph::Desc Init = SceneGraph::Desc::Get(this); // Generate a scene desc from application (fill pointers)
+        SceneGraph::Desc Init = SceneGraph::Desc::Get(this); // Generate a scene desc from application (fill pointers, below are default values)
         Init.Simulator.WaterNormal = Vector3::Zero(); // Physics simulator water normal
         Init.Simulator.Gravity = Vector3(0, -10.0f, 0); // Physics simulator gravity force and direction
         Init.Simulator.AirDensity = 1.2f; // Physics simulator air density
@@ -224,28 +235,46 @@ int main()
 # Assets
 
 Image will be downloaded from the internet or won't be shown. You will have to create a ./content folder near executable file with one file:
-+ **cube.xml** (required)
++ **cube.obj** (required)
 
 
-cube.xml:
-```xml
-<model>
-    <options i="4169419" />
-    <max x="1.000000" y="1.000000" z="1.000000" w="1.000000" />
-    <min x="-1.000000" y="-1.000000" z="-1.000000" w="-1.000000" />
-    <meshes>
-        <mesh>
-            <name s="Cube" />
-            <world m11="1.000000" m12="0.000000" m13="0.000000" m14="0.000000" m21="0.000000" m22="0.000000" m23="-1.000000" m24="0.000000" m31="0.000000" m32="1.000000" m33="0.000000" m34="0.000000" m41="0.000000" m42="0.000000" m43="0.000000" m44="1.000000" />
-            <vertices>
-                <iv-array>-1 1 1 0.875 -0.5 0 0 1 -1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 1 -1 1 0.625 -0.75 0 0 1 -1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 1 1 1 0.625 -0.5 0 0 1 -1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 1 -1 1 0.625 -0.75 0 -1 0 0 0 1 1 0 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 0.375 -1 0 -1 0 0 0 1 1 0 0 -1 -1 -1 -1 0 0 0 0 1 -1 -1 0.375 -0.75 0 -1 0 0 0 1 1 0 0 -1 -1 -1 -1 0 0 0 0 -1 -1 1 0.625 -0 -1 0 0 0 0 1 0 -1 0 -1 -1 -1 -1 0 0 0 0 -1 1 -1 0.375 -0.25 -1 0 0 0 0 1 0 -1 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 0.375 -0 -1 0 0 0 0 1 0 -1 0 -1 -1 -1 -1 0 0 0 0 1 1 -1 0.375 -0.5 0 0 -1 1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 -1 -1 -1 0.125 -0.75 0 0 -1 1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 -1 1 -1 0.125 -0.5 0 0 -1 1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 1 1 1 0.625 -0.5 1 0 0 0 0 1 0 1 0 -1 -1 -1 -1 0 0 0 0 1 -1 -1 0.375 -0.75 1 0 0 0 0 1 0 1 0 -1 -1 -1 -1 0 0 0 0 1 1 -1 0.375 -0.5 1 0 0 0 0 1 0 1 0 -1 -1 -1 -1 0 0 0 0 -1 1 1 0.625 -0.25 0 1 0 0 0 1 -1 0 0 -1 -1 -1 -1 0 0 0 0 1 1 -1 0.375 -0.5 0 1 0 0 0 1 -1 0 0 -1 -1 -1 -1 0 0 0 0 -1 1 -1 0.375 -0.25 0 1 0 0 0 1 -1 0 0 -1 -1 -1 -1 0 0 0 0 -1 -1 1 0.875 -0.75 0 0 1 -1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 -1 -1 1 0.625 -1 0 -1 0 0 0 1 1 0 0 -1 -1 -1 -1 0 0 0 0 -1 1 1 0.625 -0.25 -1 0 0 0 0 1 0 -1 0 -1 -1 -1 -1 0 0 0 0 1 -1 -1 0.375 -0.75 0 0 -1 1 0 0 0 1 0 -1 -1 -1 -1 0 0 0 0 1 -1 1 0.625 -0.75 1 0 0 0 0 1 0 1 0 -1 -1 -1 -1 0 0 0 0 1 1 1 0.625 -0.5 0 1 0 0 0 1 -1 0 0 -1 -1 -1 -1 0 0 0 0</iv-array>
-                <size>24</size>
-            </vertices>
-            <indices>
-                <i-array>0 1 2 0 18 1 3 4 5 3 19 4 6 7 8 6 20 7 9 10 11 9 21 10 12 13 14 12 22 13 15 16 17 15 23 16</i-array>
-                <size>36</size>
-            </indices>
-        </mesh>
-    </meshes>
-</model>
+cube.obj:
+```r
+o Cube
+v 1.000000 1.000000 -1.000000
+v 1.000000 -1.000000 -1.000000
+v 1.000000 1.000000 1.000000
+v 1.000000 -1.000000 1.000000
+v -1.000000 1.000000 -1.000000
+v -1.000000 -1.000000 -1.000000
+v -1.000000 1.000000 1.000000
+v -1.000000 -1.000000 1.000000
+vn -0.0000 1.0000 -0.0000
+vn -0.0000 -0.0000 1.0000
+vn -1.0000 -0.0000 -0.0000
+vn -0.0000 -1.0000 -0.0000
+vn 1.0000 -0.0000 -0.0000
+vn -0.0000 -0.0000 -1.0000
+vt 1.000000 1.000000
+vt 1.000000 1.000000
+vt 1.000000 0.000000
+vt 1.000000 0.000000
+vt 1.000000 1.000000
+vt 0.000000 1.000000
+vt 1.000000 0.000000
+vt 0.000000 0.000000
+vt 1.000000 1.000000
+vt 0.000000 1.000000
+vt 1.000000 0.000000
+vt 0.000000 1.000000
+vt 0.000000 0.000000
+vt 0.000000 0.000000
+vt 0.000000 1.000000
+vt 0.000000 0.000000
+f 1/1/1 5/10/1 7/14/1 3/4/1
+f 4/7/2 3/5/2 7/15/2 8/16/2
+f 8/16/3 7/15/3 5/9/3 6/11/3
+f 6/12/4 2/2/4 4/7/4 8/16/4
+f 2/3/5 1/1/5 3/6/5 4/8/5
+f 6/13/6 5/10/6 1/1/6 2/3/6
 ```
