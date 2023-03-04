@@ -29,7 +29,7 @@ public:
     virtual ~MyGame() override = default;
     void Initialize() override
     {
-        Model* Cube = Content->Load<Model>("cube.xml");
+        Model* Cube = Content->Load<Model>("cube.obj");
         if (!Cube)
             return Stop(1);
 
@@ -131,7 +131,7 @@ int main()
 # Assets
 
 You will have to create a ./content folder near executable file with one file:
-+ **cube.xml** [required](https://github.com/romanpunia/edge/wiki/Game-scene#Assets)
++ **cube.obj** [required](https://github.com/romanpunia/edge/wiki/Game-scene#Assets)
 
 # P.S.
 
