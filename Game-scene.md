@@ -19,7 +19,7 @@ using namespace Edge::Core;
 using namespace Edge::Compute;
 using namespace Edge::Engine;
 using namespace Edge::Graphics;
-using namespace Edge::Script;
+using namespace Edge::Scripting;
 
 class MyGame : public Application
 {
