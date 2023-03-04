@@ -205,7 +205,7 @@ public:
                 Activity->Message.Result([this](int Button)
                 {
                     if (Button == 2) // If button pressed was with id #2 (Yes) then exit
-                    Stop(); // Exit with code 0x0
+                        Stop(); // Exit with code 0x0
                 }); // Await for results (non-blocking)
                 break;
             default:
