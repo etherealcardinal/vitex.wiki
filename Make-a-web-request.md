@@ -50,8 +50,8 @@ int main()
         // case
         Coasync([Debug, Queue]()
         {
-            // Network::Host holds a readable address
-            Host Address;
+            // Network::RemoteHost holds a readable address
+            RemoteHost Address;
             // DNS hostname or ip-address
             Address.Hostname = "jsonplaceholder.typicode.com";
             // Port, usually for https we use 443, for http 80
@@ -103,7 +103,7 @@ int main()
 
             // If body was fetched then we write it out to console,
             // note response buffer is a vector<char>
-            Debug->WriteLine(std::string(Response->Buffer.data(), Response->Buffer.size()));
+            Debug->WriteLine(Response->Content.GetText());
 
         Stop:
             // Close HTTP connection,
