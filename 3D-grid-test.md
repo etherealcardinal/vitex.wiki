@@ -63,7 +63,7 @@ public:
 
                     auto* Drawable = Next->AddComponent<Components::Model>();
                     Drawable->SetDrawable(Cube);
-                    Drawable->SetMaterialAll(Scene->GetMaterial(Math<uint64_t>::Random(0, Materials))); // Use random material
+                    Drawable->SetMaterial(Scene->GetMaterial(Math<uint64_t>::Random(0, Materials))); // Use random material
                 }
             }
         }
