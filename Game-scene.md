@@ -38,8 +38,8 @@ public:
             convert from provided format to internal on the fly. If you want to speedup
             loading times then you must convert external format to internal using
             Edge::Engine::Processors::Model::Import(...) to get a Schema* then you
-            could save it to some file using content manager (will also load skinned models),
-            to load animation data for skinned models you must call Edge::Engine::Processors::SkinModel::ImportAnimation(...),
+            could save it to some file using content manager (compatible with skinned models),
+            to load animation data for skinned models you must call Edge::Engine::Processors::SkinAnimation::Import(...),
             save it then like you saved the mesh.
         */
         Model* Cube = Content->Load<Model>("cube.obj");
