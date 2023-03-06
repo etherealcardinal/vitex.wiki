@@ -99,7 +99,7 @@ public:
             auto* Drawable = Floor->AddComponent<Components::Model>(); // Add a model component
             Drawable->TexCoord = Vector2(50.0f, 50.0f); // Set a texture scaling to map on object properly
             Drawable->SetDrawable(Cube); // Set a model that should be drawn
-            Drawable->SetMaterialAll(FloorMaterial); // Set floor material for each mesh of a model (if drawable is null or material is null then nothing will be drawn)
+            Drawable->SetMaterial(FloorMaterial); // Set floor material for each mesh of a model (if drawable is null or material is null then nothing will be drawn)
 
             auto* Body = Floor->AddComponent<Components::RigidBody>(); // Add a physics component of rigid body
             Body->Load(Physics->CreateCube(), 0.0f); // Add a cube collision shape and set a zero mass (static body)
@@ -113,7 +113,7 @@ public:
 
             auto* Drawable = Top->AddComponent<Components::Model>();
             Drawable->SetDrawable(Cube);
-            Drawable->SetMaterialAll(TopMaterial);
+            Drawable->SetMaterial(TopMaterial);
 
             auto* Body = Top->AddComponent<Components::RigidBody>();
             Body->Load(Physics->CreateCube(), 100.0f); // Add a cube collision shape and set a non-zero mass so it won't be static
