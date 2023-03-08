@@ -38,6 +38,7 @@ public:
     {
 	float W = (float)Renderer->GetRenderTarget()->GetWidth();
 	float H = (float)Renderer->GetRenderTarget()->GetHeight();
+        float Y = ED_LEFT_HANDED ? 1.0f : -1.0f;
 	float T = Time->GetElapsedMills();
 
         // Set output window as render target
@@ -65,7 +66,7 @@ public:
             // vertices instead of 4
             Renderer->ImEmit();
             // Set position
-            Renderer->ImPosition(-0.5, 0.5f, 0);
+            Renderer->ImPosition(-0.5, 0.5f * Y, 0);
             // Set texcoord
             Renderer->ImTexCoord(0.0, 0.0);
             // Set color
@@ -73,31 +74,31 @@ public:
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(-0.5, -0.5f, 0);
+            Renderer->ImPosition(-0.5, -0.5f * Y, 0);
             Renderer->ImTexCoord(0.0, 1.0);
             Renderer->ImColor(1, 0, 1, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(0.5, -0.5f, 0);
+            Renderer->ImPosition(0.5, -0.5f * Y, 0);
             Renderer->ImTexCoord(1.0, 1.0);
             Renderer->ImColor(1, 1, 0, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(0.5, 0.5f, 0);
+            Renderer->ImPosition(0.5, 0.5f * Y, 0);
             Renderer->ImTexCoord(1.0, 0.0);
             Renderer->ImColor(1, 1, 0, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(-0.5, 0.5f, 0);
+            Renderer->ImPosition(-0.5, 0.5f * Y, 0);
             Renderer->ImTexCoord(0.0, 0.0);
             Renderer->ImColor(0, 1, 1, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(0.5, -0.5f, 0);
+            Renderer->ImPosition(0.5, -0.5f * Y, 0);
             Renderer->ImTexCoord(1.0, 1.0);
             Renderer->ImColor(1, 1, 0, 1);
         }
