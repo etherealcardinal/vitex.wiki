@@ -36,15 +36,9 @@ public:
     }
     void Publish(Timer* Time) override
     {
-        // OpenGL wants inverted Y in this case, result may
-        // differ between OpenGL and D3D because it is a simple
-        // immediate renderer that doesn't do any coodinate system
-        // adjustments
-        float M = (ED_LEFT_HANDED ? 1.0f : -1.0f);
-        // Calculate some positions to animate the
-        // resulting quad because why not
-        float T = (float)Time->GetElapsed() * 0.001f;
-        float X = sin(T), Y = cos(T), Z = sin(T / 2.0f);
+	float W = (float)Renderer->GetRenderTarget()->GetWidth();
+	float H = (float)Renderer->GetRenderTarget()->GetHeight();
+	float T = Time->GetElapsedMills();
 
         // Set output window as render target
         Renderer->SetTarget();
@@ -60,21 +54,18 @@ public:
         {
             // Set transformation matrix to
             // change quad's position without
-            // directly affecting vertices,
-            // in this case, we set translation
-            // to X, Y, 0, scale to 0.5, 0.5, 0.5
-            // and rotation Z to Z.
+            // directly affecting vertices
             Renderer->ImTransform(
-                Matrix4x4::CreateTranslation(Vector3(X, Y)) *
-                Matrix4x4::CreateScale(0.5) *
-                Matrix4x4::CreateRotationZ(Z));
+                Matrix4x4::CreateRotationZ(Mathf::SaturateAngle(Mathf::Deg2Rad() * T * 0.05f)) *
+                Matrix4x4::CreateTranslatedScale(Vector3(W / 2.0f, H / 2.0f), Vector3(H / 8.0f, H / 8.0f)) *
+                Matrix4x4::CreateOrthographicOffCenter(0, W, H, 0.0f, -100.0f, 100.0f));
 
             // Emit a vertex, this system doesn't
             // use indices, so we have to make 6
             // vertices instead of 4
             Renderer->ImEmit();
             // Set position
-            Renderer->ImPosition(-0.5, -0.5f * M, 0);
+            Renderer->ImPosition(-0.5, 0.5f, 0);
             // Set texcoord
             Renderer->ImTexCoord(0.0, 0.0);
             // Set color
@@ -82,31 +73,31 @@ public:
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(-0.5, 0.5f * M, 0);
+            Renderer->ImPosition(-0.5, -0.5f, 0);
             Renderer->ImTexCoord(0.0, 1.0);
             Renderer->ImColor(1, 0, 1, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(0.5, 0.5f * M, 0);
+            Renderer->ImPosition(0.5, -0.5f, 0);
             Renderer->ImTexCoord(1.0, 1.0);
             Renderer->ImColor(1, 1, 0, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(0.5, -0.5f * M, 0);
+            Renderer->ImPosition(0.5, 0.5f, 0);
             Renderer->ImTexCoord(1.0, 0.0);
             Renderer->ImColor(1, 1, 0, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(-0.5, -0.5f * M, 0);
+            Renderer->ImPosition(-0.5, 0.5f, 0);
             Renderer->ImTexCoord(0.0, 0.0);
             Renderer->ImColor(0, 1, 1, 1);
 
             // Emit next vertex ...
             Renderer->ImEmit();
-            Renderer->ImPosition(0.5, 0.5f * M, 0);
+            Renderer->ImPosition(0.5, -0.5f, 0);
             Renderer->ImTexCoord(1.0, 1.0);
             Renderer->ImColor(1, 1, 0, 1);
         }
