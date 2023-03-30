@@ -67,6 +67,7 @@ public:
                 }
             }
         }
+        ED_RELEASE(Cube);
     }
     void Dispatch(Timer* Time) override
     {
