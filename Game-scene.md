@@ -83,11 +83,16 @@ public:
         Material* TopMaterial = Scene->AddMaterial();
         TopMaterial->SetName("top-material");
 
-        // Await for external image to load (will be called only if image has managed to load while application was initializing or active)
+        // Await for external image to load (can be called when application has already been destroyed, must increase ref count to ensure resource availability)
+        FloorMaterial->AddRef();
+        TopMaterial->AddRef();
         Diffuse.Await([FloorMaterial, TopMaterial](Texture2D*&& Diffuse)
         {
             FloorMaterial->SetDiffuseMap(Diffuse); // Set a diffuse texture
             TopMaterial->SetDiffuseMap(Diffuse);
+            ED_RELEASE(FloorMaterial); // Decrease ref count and may be delete them
+            ED_RELEASE(TopMaterial);
+            ED_RELEASE(Diffuse); // Delete the texture
         });
 
         Entity* Floor = Scene->AddEntity(); // Add a new entity that will represent a floor
@@ -114,6 +119,7 @@ public:
             auto* Drawable = Top->AddComponent<Components::Model>();
             Drawable->SetDrawable(Cube);
             Drawable->SetMaterial(TopMaterial);
+            ED_RELEASE(Cube); // SetDrawable increases reference count so we must release this resource
 
             auto* Body = Top->AddComponent<Components::RigidBody>();
             Body->Load(Physics->CreateCube(), 100.0f); // Add a cube collision shape and set a non-zero mass so it won't be static
