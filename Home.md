@@ -21,8 +21,13 @@
 # Memory management
 There are no smart pointers used, instead raw pointers with reference counting are used. _Unique<T>_ is just an alias for _T*_ pointer, nothing more. Reference counting is used mostly for script engine virtual machine not for actual C++ code, you can use it within C++ if you want, every heap allocated object is based on _Edge::Core::Reference_. Still, implementation of unique pointer exists, it is designed for usage outside of library and can be safely used with custom allocators of Edge.
 
-There are two basic rules of memory ownership:
+Allocation/deallocation strategies on top of standard methods:
+* **ED_MALLOC/ED_FREE**: Memory is allocated through custom allocator, can be used for anything but must be initialized in C style.
+* **ED_NEW/ED_DELETE**: Uses custom allocator, can be used for RAII based objects, will be initialized and properly destroyed.
+* **new/AddRef/Release/delete + ED_ASSIGN/ED_REASSIGN/ED_RELEASE/ED_CLEAR**: Object is based on _Edge::Core::Reference_, created with _new T_, destroyed with _T->Release()_ or _delete T_, uses custom allocator.
+* **Edge::Core::UPtr\<T\>**: Utilizes one of three strategies above based on _T_, acts like _std::unique_ptr\<T\>_.
 
+There are two basic rules of memory ownership:
 * If function accepts a pointer argument like _char*_ then it means that it will not delete it, it may only read or modify the contents. If function returns a pointer like _char*_ then this pointer should not be deleted manually; in some cases manual deletion is considered OK (singletons, tree structures like Schema).
 * If function accepts a pointer alias argument like _Edge::Core::Unique<char>_ then it will delete it now or later (means ownership is lost). If function returns a pointer like _Edge::Core::Unique<char>_ then this pointer should be deleted manually.
 
