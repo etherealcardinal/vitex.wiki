@@ -19,12 +19,12 @@
 + [GUI usage example](https://github.com/romanpunia/edge/wiki/GUI-usage-example)
 
 # Memory management
-There are no smart pointers used, instead raw pointers with reference counting are used. Unique<T> is just an alias for T* pointer, nothing more. Reference counting is used mostly for script engine virtual machine not for actual C++ code, you can use it within C++ if you want, every heap allocated object is based on Edge::Core::Reference. Still, implementation of unique pointer exists, it is designed for usage outside of library and can be safely used with custom allocators of Edge.
+There are no smart pointers used, instead raw pointers with reference counting are used. _Unique<T>_ is just an alias for _T*_ pointer, nothing more. Reference counting is used mostly for script engine virtual machine not for actual C++ code, you can use it within C++ if you want, every heap allocated object is based on _Edge::Core::Reference_. Still, implementation of unique pointer exists, it is designed for usage outside of library and can be safely used with custom allocators of Edge.
 
 There are two basic rules of memory ownership:
 
-* If function accepts a pointer argument like char* then it means that it will not delete it, it may only read or modify the contents. If function returns a pointer like char* then this pointer should not be deleted manually; in some cases manual deletion is considered OK (singletons, tree structures like Schema).
-* If function accepts a pointer alias argument like Edge::Core::Unique<char> then it will delete it now or later (means ownership is lost). If function returns a pointer like Edge::Core::Unique<char> then this pointer should be deleted manually.
+* If function accepts a pointer argument like _char*_ then it means that it will not delete it, it may only read or modify the contents. If function returns a pointer like _char*_ then this pointer should not be deleted manually; in some cases manual deletion is considered OK (singletons, tree structures like Schema).
+* If function accepts a pointer alias argument like _Edge::Core::Unique<char>_ then it will delete it now or later (means ownership is lost). If function returns a pointer like _Edge::Core::Unique<char>_ then this pointer should be deleted manually.
 
 # Memory allocators
 Edge supports custom allocators that mimic interface of malloc/free (note: realloc is not supported), it's main purpose is either to increase performance, reduce memory usage or increase amount of information about memory usage. Almost all heap allocations are going through Edge's custom allocator including standard library containers. Standard allocator can be replaced or left as is if convinience is important, because standard containers could be used with custom allocators they are redefined so that transition between different allocators are usually just a matter of an additional compiler definition.
@@ -37,6 +37,23 @@ Edge has 3 builtin allocators:
 * **Debug allocator**: _high overhead, measurably slow, very informative, high fragmentation._
 * **Default allocator**: _zero overhead, fast, non-informative, measurable fragmentation._
 * **Pool allocator**: _measurable memory overhead, very fast, non-informative, acceptable fragmentation, cache friendly._
+
+# Debug vs. Release
+Debug and Release builds for Edge are pretty different in terms of runtime CPU/RAM overhead. If we leave compiler optimization out of scope, then the code that is sent to compiler may differ a lot, most of the code is covered in assertion statements, debug/trace logging, timers, some of internal structures are completely different for different builds. That is to make debug build as informative as possible in terms of bug tracking.
+
+## Debug build
+Assertion statements. They are everywhere, if any of them fail then execution will be stopped by SIGTRAP, error log will be printed out and it will contain: file, line, function, stacktrace and statement. Assertions are hard contract rules that must be met otherwise there is no meaning in contract execution. This system helps a lot when debugging. _ED_ASSERT()_ and _ED_ASSERT_V()_ are highly recommended for use pretty much everywhere.
+
+Performance timers. Submillisecond performance matters for game engine or CPU intensive apps, this way we can measure without any other tool hot paths and see where the stutter is. Timers will warn you when ever execution time of a scope has exceeded it's constraints by printing out to the console timer-based stacktrace. Timers are used on most IO functions and potentially CPU intensive functions. Use _ED_MEASURE()_.
+
+Asynchronous watchers. These are used for deferred tasks, for example HTTP request could be sent but the result was never used, memory could be leaked. Transaction to database could be sent from one thread and response could be received from the other thread but time it took could be way more that it should have taken. Watchers are assigned to every promise at this point. Use _ED_WATCH()_ and _ED_WATCH_AT()_.
+
+Memory tracking. Every possible to reach bit of heap allocation will be tracked in debug build, if something was not released at the end of program, it will be logged with appropriate source of origin. However it does not mean full stacktrace, this could be too wasteful for debug build. Instead it is used as a guide for higher level memory analysis tool.
+
+Intensive logging. Edge supports debug/trace logs, they are called this way because they should not be used in release mode (at least for fully tested app). Debug logs low level logs that prints what essentially happens under the hood, tracing logs are used for deepest analysis, they log every IO operation on atomic level, such as file read/write, crypto operations, etc.
+
+## Release build
+Pretty much all of that functionally gets deleted. You still can use debug/trace logs but that's all. Some objects will use less memory, less CPU and RAM will be used for the same job.
 
 
 # Other stuff
