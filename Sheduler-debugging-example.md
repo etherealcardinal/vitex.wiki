@@ -152,7 +152,7 @@ public:
                                 break;
                         }
 
-                        std::string Line = Form("THREAD [%s] %s -> %llu", Type, State, (uint64_t)Next.second.second.Tasks).R(); // Make a line thread N
+                        String Line = Form("THREAD [%s] %s -> %llu", Type, State, (uint64_t)Next.second.second.Tasks).R(); // Make a line thread N
                         while (Line.size() < Width - 1) // Depending on width of console add padding to replace old characters
                             Line.push_back(' ');
 
