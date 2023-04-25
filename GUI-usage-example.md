@@ -88,7 +88,7 @@ public:
         static double Timeout = 0.0; // Save last time we updated the GUI
         if (Time->GetElapsedMills() - Timeout > 500.0) // If last time we updated the GUI was later than 500 ms then perform update
         {
-            std::string HTML = Form(
+            String HTML = Form(
                 "<p>%i <span>fps</span></p>"
                 "<p>%f <span>ms</span></p>",
                 (int)Time->GetFrames(),
