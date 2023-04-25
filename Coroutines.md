@@ -4,7 +4,7 @@ None
 
 # Coroutines example
 
-This program shows how to make a coroutine based app:
+This program shows how to make a coroutine (fibers only) based app:
 
 ```cpp
 #include <edge/edge.h>
