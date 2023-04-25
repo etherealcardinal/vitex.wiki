@@ -6,7 +6,8 @@
 
 This program shows how to make a async/await based app:
 
-```cpp#include <edge/edge.h>
+```cpp
+#include <edge/edge.h>
 #include <edge/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
 
 using namespace Edge::Core;
