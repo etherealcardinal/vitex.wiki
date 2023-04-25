@@ -30,13 +30,13 @@ int main()
         Queue->Start(Policy);
 
         Multiplexer::Create(1);
-        Coasync([Debug, Queue]()
+        Coasync<void>([Debug, Queue]() -> Promise<void>
         {
             // I don't really know any free and online
             // websocket server that we can connect to,
             // so i suppose that you are running a
             // websocket server locally on 8080 port
-            Host Address;
+            RemoteHost Address;
             Address.Hostname = "127.0.0.1";
             Address.Port = 8080;
             Address.Secure = false;
