@@ -10,6 +10,7 @@ The following program shows a window and a console that outputs current schedule
 # Sheduler debugging example
 
 ```cpp
+// This header file includes only library init/deinit and core module
 #include <edge/edge.h>
 #include <edge/core/engine.h>
 
@@ -17,7 +18,7 @@ using namespace Edge::Core;
 using namespace Edge::Compute;
 using namespace Edge::Engine;
 using namespace Edge::Graphics;
-using namespace Edge::Script;
+using namespace Edge::Scripting;
 
 class MyApp : public Application
 {
@@ -29,7 +30,7 @@ public:
     void Initialize() override
     {
         OS::SetLogActive(false); // Disable system log
-        Queue()->SetTask([]() // Enqueue task that will be executed when scheduler becomes active
+        Schedule::Get()->SetTask([]() // Enqueue task that will be executed when scheduler becomes active
         {
             new std::thread([]() // Start a new thread using heap (to avoid std::terminate)
             {
@@ -39,7 +40,7 @@ public:
 
                 Console* Output = Console::Get(); // Show console
                 Output->Show();
-        
+
                 Schedule* Queue = Schedule::Get(); // Set a thread debug callback
                 Queue->SetDebugCallback([&Enqueued, &Mutex](const Schedule::ThreadDebug& Data)
                 {
@@ -166,16 +167,16 @@ public:
                 Queue->SetDebugCallback(nullptr); // Disable debug callback
             });
         });
-    
+
         // This is optional to see how this interval is going to be executed
-        Queue()->SetInterval(150, []() // Run once in 150 ms
+        Schedule::Get()->SetInterval(150, []() // Run once in 150 ms
         {
             std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Sleep for 100 ms (work emulation)
         });
     }
     void Dispatch(Timer* Time) override
     {
-        if (Activity->IsKeyDownHit(KeyCode::ESCAPE))
+        if (Activity->IsKeyDownHit(KeyCode::Escape))
             Stop();
     }
     void Publish(Timer* Time) override
