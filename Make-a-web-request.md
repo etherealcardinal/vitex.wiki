@@ -48,7 +48,7 @@ int main()
         // randomly in first available thread
         // in scheduler's thread pool in this
         // case
-        Coasync([Debug, Queue]()
+        Coasync<void>([Debug, Queue]() -> Promise<void>
         {
             // Network::RemoteHost holds a readable address
             RemoteHost Address;
@@ -118,6 +118,7 @@ int main()
 
             // Stop scheduler and break main loop
             Queue->Stop();
+            CoreturnVoid; // Needed for compatibility between stack-based and generator-based coroutines
         });
 
         // Await for results
@@ -131,37 +132,6 @@ int main()
         Debug->Read(1);
 
         // Destroy console
-        Debug->Release();
-    }
-    Edge::Uninitialize();
-
-    return 0;
-}
-```
-
-# Blocking streams
-
-In case if you just want to load a file from local storage, remote storage, or compressed .gz file and don't care about thread blocking then use \<OS::File\> API. Beware: WebStream is read-only.
-```cpp
-#include <edge/edge.h>
-#include <edge/core/network.h>
-
-using namespace Edge::Core;
-using namespace Edge::Network;
-
-int main()
-{
-    Edge::Initialize((uint32_t)Edge::Preset::App);
-    {
-        Console* Debug = Console::Get();
-        Debug->Show();
-
-        Driver::Create(); // We still need to initialize networking APIs to read from sockets, if you don't read from remote stream then you don't have to do that.
-
-        std::string Data = OS::File::ReadAsString("https://jsonplaceholder.typicode.com/posts/1"); // Will block for: DNS resolve, connect, write, read and disconnect
-        Debug->WriteLine(Data);
-
-        Debug->Read(1);
         Debug->Release();
     }
     Edge::Uninitialize();
