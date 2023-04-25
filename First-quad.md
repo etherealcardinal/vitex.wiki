@@ -28,7 +28,7 @@ public:
     {
         // Check if Escape was pressed to stop
         // the application
-        if (Activity->IsKeyDownHit(KeyCode::ESCAPE))
+        if (Activity->IsKeyDownHit(KeyCode::Escape))
             Stop();
     }
     void Publish(Timer* Time) override
