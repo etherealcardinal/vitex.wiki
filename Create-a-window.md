@@ -15,7 +15,7 @@ using namespace Edge::Core;
 using namespace Edge::Compute;
 using namespace Edge::Engine;
 using namespace Edge::Graphics;
-using namespace Edge::Script;
+using namespace Edge::Scripting;
 
 // Here we create a class inherited from Engine::Application,
 // it will manage everything we need, you may also use the API
@@ -74,7 +74,7 @@ public:
         // Here we check if a key was pressed once,
         // in this case we check for Escape button,
         // if so, we tell our app to close.
-        if (Activity->IsKeyDownHit(KeyCode::ESCAPE))
+        if (Activity->IsKeyDownHit(KeyCode::Escape))
             Stop();
     }
     void Publish(Timer* Time) override
@@ -99,12 +99,12 @@ public:
         // key and Pressed indicates the state of key
         ED_INFO("[MyApp] key was %s", Pressed ? "pressed" : "released");
     }
-    void InputEvent(char* Buffer, int Length) override
+    void InputEvent(char* Buffer, size_t Length) override
     {
         // Input event is called when we have received some UTF-8 text,
         // for example CTRL+V will run this event if it got any text,
         // key input will also receive this event
-        ED_INFO("[MyApp] got input:\n\t%.*s", (size_t)Length, Buffer);
+        ED_INFO("[MyApp] got input:\n\t%.*s", Length, Buffer);
     }
     void WheelEvent(int X, int Y, bool Horizontal) override
     {
