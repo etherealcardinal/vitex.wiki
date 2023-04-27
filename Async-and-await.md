@@ -63,7 +63,7 @@ int main()
             Coawait(SetTimeout(1000));
 
             Debug->WriteLine("[timeout] 2 -> 500ms");
-            Coawait(SetTimeout(1000));
+            Coawait(SetTimeout(500));
 
             Debug->WriteLine("[timeout] 3 -> 1000ms");
             Coawait(SetTimeout(1000));
