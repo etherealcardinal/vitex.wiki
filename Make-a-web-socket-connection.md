@@ -7,17 +7,16 @@ You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) webs
 # Websocket example
 
 Following program shows how to make HTTP upgrade request for websocket and lifetime management using non-blocking sockets:
-```cpp
-#include <edge/edge.h>
-#include <edge/core/network.h>
-#include <edge/network/http.h>
+```cpp#include <mavi/mavi.h>
+#include <mavi/core/network.h>
+#include <mavi/network/http.h>
 
-using namespace Edge::Core;
-using namespace Edge::Network;
+using namespace Mavi::Core;
+using namespace Mavi::Network;
 
 int main()
 {
-    Edge::Initialize((uint32_t)Edge::Preset::App);
+    Mavi::Initialize((uint32_t)Mavi::Preset::App);
     {
         // Basically, same stuff we did in HTTP request example
         Console* Debug = Console::Get();
@@ -150,7 +149,7 @@ int main()
         Debug->Read(1);
         Debug->Release();
     }
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return 0;
 }
