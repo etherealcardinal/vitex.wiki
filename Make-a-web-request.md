@@ -18,135 +18,116 @@ int main()
 {
     Mavi::Initialize((uint32_t)Mavi::Preset::App);
     {
-        // Basically, same stuff we did in HTTP request example
         Console* Debug = Console::Get();
         Debug->Show();
 
+        // In async mode, minimal amount
+        // of threads is 3, here we specify
+        // only task worker threads not
+        // including timer worker thread,
+        // 1 thread for light tasks and 1
+        // thread for heavy tasks
         Schedule::Desc Policy;
         Policy.SetThreads(2);
 
+        // Here we acquire and start the
+        // scheduler, it is a singleton
+        // that will be created
         Schedule* Queue = Schedule::Get();
         Queue->Start(Policy);
 
+        // this function will create all the
+        // needed data for Network::Multiplexer,
+        // we will use 1 event at most because
+        // we have only one connection
         Multiplexer::Create(1);
+
+        // Request a new coroutine that
+        // returns nothing (void), function
+        // passed in Coasync will be executed
+        // randomly in first available thread
+        // in scheduler's thread pool in this
+        // case
         Coasync<void>([Debug, Queue]() -> Promise<void>
         {
-            // I don't really know any free and online
-            // websocket server that we can connect to,
-            // so i suppose that you are running a
-            // websocket server locally on 8080 port
+            // Network::RemoteHost holds a readable address
             RemoteHost Address;
-            Address.Hostname = "127.0.0.1";
-            Address.Port = 8080;
-            Address.Secure = false;
+            // DNS hostname or ip-address
+            Address.Hostname = "jsonplaceholder.typicode.com";
+            // Port, usually for https we use 443, for http 80
+            Address.Port = 443;
+            // Indicate that we want SSL support
+            Address.Secure = true;
 
-            // For websockets, it is recommended to
-            // set socket timeout to zero which means
-            // no timeout
-            HTTP::Client* Client = new HTTP::Client(0);
-            if (Coawait(Client->Connect(&Address, true)) >= 0)
+            // HTTP::RequestFrame holds data about future
+            // request such as version, method, URI, headers,
+            // cookies, query and other
+            HTTP::RequestFrame Request;
+            // Select needed route on remote server, default
+            // HTTP version is 1.1 and default method is GET
+            Request.URI.assign("/posts/1");
+
+            // HTTP::ResponseFrame holds data about
+            // server's response, but only headers section
+            HTTP::ResponseFrame* Response;
+
+            // Create a client with 5000 ms read/write timeout
+            HTTP::Client* Client = new HTTP::Client(5000);
+            // Connect to remote server with our hostname (async = true)
+            if (Coawait(Client->Connect(&Address, true)) < 0)
             {
-                // Here we are requesting a websocket context
-                // it will be created if it was not already
-                HTTP::WebSocketFrame* WebSocket = Client->GetWebSocket();
-
-                // Connect() is a callback that will be called
-                // once after successful handshake, these
-                // callback functions are accepting websocket
-                // context, when you are done processing websocket
-                // event, you must call Next() function that will
-                // continue to resolve websocket messages
-                WebSocket->Connect = [Debug, Queue](HTTP::WebSocketFrame* Frame)
-                {
-                    // Connection established, log it
-                    Debug->WriteLine("[ws] connect");
-
-                    // Send some data to websocket server
-                    // with text opcode. Note: you can send
-                    // only one message at a time, there is
-                    // no message queue on socket side, but
-                    // there actually is a message queue over
-                    // websocket, most effective way to send
-                    // messages is to send them one by one without
-                    // queuing. Message queue is used only in case
-                    // if Send() function was called twice from different
-                    // threads
-                    Frame->Send("Hello, world!", 12, HTTP::WebSocketOp::Text, [](HTTP::WebSocketFrame* Frame)
-                    {
-                        // Call Next() as soon as we are
-                        // done processing this event
-                        Frame->Next();
-                    });
-                };
-
-                // Disconnect() is a callback that will be called
-                // once after one of parties requested close or reset
-                WebSocket->Disconnect = [Debug, Queue, Client](HTTP::WebSocketFrame* Frame)
-                {
-                    // Disconnect was requested, log it
-                    Debug->WriteLine("[ws] disconnect");
-
-                    // Process next action
-                    Frame->Next();
-                };
-
-                // Receive() is a callback that will be called every time we
-                // receive a message (text, binary, continue, close, ping or pong),
-                // callback returns boolean that when true indicates that call will
-                // be handled fully by user including Next() initiation otherwise if
-                // we return false, then opcode will be handled automatically including
-                // call to Next() and, if needed, some specific response actions
-                WebSocket->Receive = [Debug](HTTP::WebSocketFrame* Frame, HTTP::WebSocketOp Opcode, const char* Buffer, size_t Size)
-                {
-                    // Check if we have received binary or text payload
-                    if (Opcode != HTTP::WebSocketOp::Binary && Opcode != HTTP::WebSocketOp::Text)
-                        return false;
-
-                    // We have received some message, log it
-                    Debug->fWriteLine("[ws-msg] %.*s", (int)Size, Buffer);
-
-                    // Process next action
-                    Frame->Next();
-                    return true;
-                };
-
-                // Assign URI that we should use for
-                // websocket connection
-                HTTP::RequestFrame Request;
-                Request.URI.assign("/");
-
-                // Request upgrade, this function returns
-                // async boolean that will be resolved after
-                // websocket connection is finished which means
-                // that function result can be pending for hours
-                // or it can return immediately (in case of error,
-                // for example). In this example, graceful shutdown
-                // will be initiated only if websocket server wants
-                // a shutdown
-                if (!Coawait(Client->Upgrade(std::move(Request))))
-                    Debug->WriteLine("[err] cannot make websocket handshake");
-            }
-            else
+                // For this example we assume that server is online
                 Debug->WriteLine("[err] cannot connect to host");
+                goto Stop;
+            }
 
-            // Close websocket connection
+            // Coawait for response frame
+            Response = Coawait(Client->Send(std::move(Request)));
+            if (!Response->IsOK())
+            {
+                // For this example we assume that server would respond with code between [200, 400)
+                Debug->fWriteLine("[err] response %i %s", (int)Response->StatusCode, std::to_string(Response->StatusCode).c_str());
+                goto Stop;
+            }
+
+            // Consume response body and save it in memory,
+            // this function can return false in case of body
+            // corruption or if body is too big and needs to
+            // be saved in to file
+            if (!Coawait(Client->Consume()))
+            {
+                // For this example we assume that server responds with small enough and valid body
+                Debug->WriteLine("[err] cannot consume response body");
+                goto Stop;
+            }
+
+            // If body was fetched then we write it out to console,
+            // note response buffer is a vector<char>
+            Debug->WriteLine(Response->Content.GetText());
+        Stop:
+            // Close HTTP connection,
+            // if you forget about it,
+            // close will be called in
+            // destructor but it will
+            // most propably be blocking
             Coawait(Client->Close());
-
-            // If you will to reuse this connection for
-            // HTTP requests (non-websocket) then you must
-            // call Downgrade() to release websocket context,
-            // otherwise Release() will destroy it (if any)
+            // Destroy HTTP client
             Client->Release();
-
-            // Stop processing tasks
+            // Stop scheduler and break main loop
             Queue->Stop();
+
+            CoreturnVoid; // Needed for compatibility between stack-based and generator-based coroutines
         });
 
+        // Await for results
         while (Queue->IsActive())
-            Multiplexer::Dispatch(200);
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
+        // Destroy scheduler
         Queue->Release();
+        // Hold execution just to see the results
         Debug->Read(1);
+        // Destroy console
         Debug->Release();
     }
     Mavi::Uninitialize();
