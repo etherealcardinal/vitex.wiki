@@ -10,15 +10,16 @@ The following program shows a window and a console that outputs current schedule
 # Sheduler debugging example
 
 ```cpp
-// This header file includes only library init/deinit and core module
-#include <edge/edge.h>
-#include <edge/core/engine.h>
 
-using namespace Edge::Core;
-using namespace Edge::Compute;
-using namespace Edge::Engine;
-using namespace Edge::Graphics;
-using namespace Edge::Scripting;
+// This header file includes only library init/deinit and core module
+#include <mavi/mavi.h>
+#include <mavi/core/engine.h>
+
+using namespace Mavi::Core;
+using namespace Mavi::Compute;
+using namespace Mavi::Engine;
+using namespace Mavi::Graphics;
+using namespace Mavi::Scripting;
 
 class MyApp : public Application
 {
@@ -204,9 +205,9 @@ int main()
     Application::Desc Interface;
     Interface.Activity.Centered = true;
 
-    Edge::Initialize((uint32_t)Edge::Preset::Game);
+    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
     int ExitCode = Application::StartApp<MyApp>(&Interface);
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return ExitCode;
 }
