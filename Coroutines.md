@@ -7,13 +7,13 @@ None
 This program shows how to make a coroutine (fibers only) based app:
 
 ```cpp
-#include <edge/edge.h>
+#include <mavi/mavi.h>
 
-using namespace Edge::Core;
+using namespace Mavi::Core;
 
 int main()
 {
-    Edge::Initialize((uint32_t)Edge::Preset::App);
+    Mavi::Initialize((uint32_t)Mavi::Preset::App);
     {
         // Show the Console
         Console* Debug = Console::Get();
@@ -71,7 +71,7 @@ int main()
         State->Release();
         Debug->Release();
     }
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return 0;
 }
