@@ -11,15 +11,15 @@ Scene will have a textured non-movable floor, textured cube with physics that wi
 
 This program will show how to create a simple game scene:
 ```cpp
-#include <edge/edge.h>
-#include <edge/engine/components.h> // Will add components module (built-in components)
-#include <edge/engine/renderers.h> // Will add renderers module (built-in renderers)
+#include <mavi/mavi.h>
+#include <mavi/engine/components.h> // Will add components module (built-in components)
+#include <mavi/engine/renderers.h> // Will add renderers module (built-in renderers)
 
-using namespace Edge::Core;
-using namespace Edge::Compute;
-using namespace Edge::Engine;
-using namespace Edge::Graphics;
-using namespace Edge::Scripting;
+using namespace Mavi::Core;
+using namespace Mavi::Compute;
+using namespace Mavi::Engine;
+using namespace Mavi::Graphics;
+using namespace Mavi::Scripting;
 
 class MyGame : public Application
 {
@@ -33,13 +33,13 @@ public:
         Promise<Texture2D*> Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
         /*
             Try to load a model object from ./content/cube.obj,
-            Edge likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
+            Mavi likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
             but if it cannot recognize it like in this case it will use Assimp to
             convert from provided format to internal on the fly. If you want to speedup
             loading times then you must convert external format to internal using
-            Edge::Engine::Processors::Model::Import(...) to get a Schema* then you
+            Mavi::Engine::Processors::Model::Import(...) to get a Schema* then you
             could save it to some file using content manager (compatible with skinned models),
-            to load animation data for skinned models you must call Edge::Engine::Processors::SkinAnimation::Import(...),
+            to load animation data for skinned models you must call Mavi::Engine::Processors::SkinAnimation::Import(...),
             save it then like you saved the mesh.
         */
         Model* Cube = Content->Load<Model>("cube.obj");
@@ -86,13 +86,13 @@ public:
         // Await for external image to load (can be called when application has already been destroyed, must increase ref count to ensure resource availability)
         FloorMaterial->AddRef();
         TopMaterial->AddRef();
-        Diffuse.Await([FloorMaterial, TopMaterial](Texture2D*&& Diffuse)
+        Diffuse.When([FloorMaterial, TopMaterial](Texture2D*&& Diffuse)
         {
             FloorMaterial->SetDiffuseMap(Diffuse); // Set a diffuse texture
             TopMaterial->SetDiffuseMap(Diffuse);
-            ED_RELEASE(FloorMaterial); // Decrease ref count and may be delete them
-            ED_RELEASE(TopMaterial);
-            ED_RELEASE(Diffuse); // Delete the texture
+            VI_RELEASE(FloorMaterial); // Decrease ref count and may be delete them
+            VI_RELEASE(TopMaterial);
+            VI_RELEASE(Diffuse); // Delete the texture
         });
 
         Entity* Floor = Scene->AddEntity(); // Add a new entity that will represent a floor
@@ -119,7 +119,7 @@ public:
             auto* Drawable = Top->AddComponent<Components::Model>();
             Drawable->SetDrawable(Cube);
             Drawable->SetMaterial(TopMaterial);
-            ED_RELEASE(Cube); // SetDrawable increases reference count so we must release this resource
+            VI_RELEASE(Cube); // SetDrawable increases reference count so we must release this resource
 
             auto* Body = Top->AddComponent<Components::RigidBody>();
             Body->Load(Physics->CreateCube(), 100.0f); // Add a cube collision shape and set a non-zero mass so it won't be static
@@ -229,9 +229,9 @@ int main()
     Init.Activity.Title = "Demo";
     Init.Environment = "content"; // Directory to load content from
 
-    Edge::Initialize((uint32_t)Edge::Preset::Game);
+    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init); // Easier way to start an app (will create and destroy), also returns exit code that can be used
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return ExitCode;
 }
