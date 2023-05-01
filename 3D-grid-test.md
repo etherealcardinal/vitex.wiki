@@ -10,15 +10,15 @@ Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be sho
 
 This program will show how to create a grid test game scene:
 ```cpp
-#include <edge/edge.h>
-#include <edge/core/engine.h>
-#include <edge/engine/components.h>
-#include <edge/engine/renderers.h>
+#include <mavi/mavi.h>
+#include <mavi/core/engine.h>
+#include <mavi/engine/components.h>
+#include <mavi/engine/renderers.h>
 
-using namespace Edge::Core;
-using namespace Edge::Compute;
-using namespace Edge::Engine;
-using namespace Edge::Graphics;
+using namespace Mavi::Core;
+using namespace Mavi::Compute;
+using namespace Mavi::Engine;
+using namespace Mavi::Graphics;
 
 class MyGame : public Application
 {
@@ -67,7 +67,7 @@ public:
                 }
             }
         }
-        ED_RELEASE(Cube);
+        VI_RELEASE(Cube);
     }
     void Dispatch(Timer* Time) override
     {
@@ -120,9 +120,9 @@ int main()
     Init.Activity.Maximized = true;
     Init.Environment = "content";
 
-    Edge::Initialize((uint32_t)Edge::Preset::Game);
+    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init);
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return ExitCode;
 }
