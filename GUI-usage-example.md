@@ -36,45 +36,45 @@ public:
 
         UI->LoadFontFace("https://fonts.gstatic.com/s/audiowide/v16/l7gdbjpo0cum0ckerWCdlg_O.woff2"); // Try to load a font-face from remote URL (there is no embedded font so it must be present in order to render any text)
         UI->AddCSS(VI_STRINGIFY(
-            .quad{
-            width: 100 %;
-            height: 100 %;
-            display: flex;
-                justify - content: center;
-                align - items: center;
+            .quad {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
             }
-            .metrics{
-                font - family: "Audiowide";
-            font - size: 16px;
-        position: absolute;
-        top: 6px;
-        left: 6px;
-        padding: 6px 8px;
-        border: 1px #333;
-            border - radius: 6px;
-        width: 160px;
-        display: block;
-            background - color: #101010;
+            .metrics {
+                font-family: "Audiowide";
+                font-size: 16px;
+                position: absolute;
+                top: 6px;
+                left: 6px;
+                padding: 6px 8px;
+                border: 1px #333;
+                border-radius: 6px;
+                width: 160px;
+                display: block;
+                background-color: #101010;
             }
-                body{
-            position: relative;
+            body {
+                position: relative;
             }
-                p{
-            display: block;
-            color: #32a852;
+            p {
+                display: block;
+                color: #32a852;
             }
-                span{
-            color: #fafafa;
+            span {
+                color: #fafafa;
             }
-                quad{
-                background - color: yellow;
-        width: 200px;
-        height: 200px;
-        animation: 6s linear infinite alternate quad - animation;
+            quad {
+                background-color: yellow;
+                width: 200px;
+                height: 200px;
+                animation: 6s linear infinite alternate quad-animation;
             }
-                @keyframes quad - animation{
-                from{ }
-            to{ transform: rotateZ(360deg); }
+            @keyframes quad-animation {
+                from { }
+                to { transform: rotateZ(360deg); }
             })); // Create a new DOM and apply this CSS on it (returns updated DOM); will add <style> tag to <head>; you can also load a CSS file which will add <link> to <head>
         UI->EvalHTML(VI_STRINGIFY(
             <div class = "quad">
