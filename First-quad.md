@@ -8,13 +8,13 @@
 
 This program will show how to create a simple quad using immediate mode rendering:
 ```cpp
-#include <edge/edge.h>
-#include <edge/core/engine.h>
+#include <mavi/mavi.h>
+#include <mavi/core/engine.h>
 
-using namespace Edge::Core;
-using namespace Edge::Compute;
-using namespace Edge::Engine;
-using namespace Edge::Graphics;
+using namespace Mavi::Core;
+using namespace Mavi::Compute;
+using namespace Mavi::Engine;
+using namespace Mavi::Graphics;
 
 // Application basis
 class MyApp : public Application
@@ -125,7 +125,7 @@ public:
 int main()
 {
     // Init
-    Edge::Initialize((uint32_t)Edge::Preset::Game);
+    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
     {
         Application::Desc Init;
         // Disable VSync to see how it goes
@@ -146,7 +146,7 @@ int main()
         App->Release();
     }
     // Deinit
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return 0;
 }
