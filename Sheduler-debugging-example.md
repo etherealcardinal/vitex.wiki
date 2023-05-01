@@ -33,7 +33,7 @@ public:
         OS::SetLogActive(false); // Disable system log
         Schedule::Get()->SetTask([]() // Enqueue task that will be executed when scheduler becomes active
         {
-            new std::thread([]() // Start a new thread using heap (to avoid std::terminate)
+            std::thread([]() // Start a new detached thread (to avoid std::terminate)
             {
                 std::map<std::thread::id, std::pair<bool, Schedule::ThreadDebug>> Threads; // Current state
                 std::queue<Schedule::ThreadDebug> Enqueued; // Updates to current state
@@ -166,7 +166,7 @@ public:
                     Output->FlushWrite(); // Flush writing
                 }
                 Queue->SetDebugCallback(nullptr); // Disable debug callback
-            });
+            }).detach();
         });
 
         // This is optional to see how this interval is going to be executed
