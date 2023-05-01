@@ -8,14 +8,14 @@ The following program shows how to open a window with content managment and grap
 # Window example
 
 ```cpp
-#include <edge/edge.h>
-#include <edge/core/engine.h>
+#include <mavi/mavi.h>
+#include <mavi/core/engine.h>
 
-using namespace Edge::Core;
-using namespace Edge::Compute;
-using namespace Edge::Engine;
-using namespace Edge::Graphics;
-using namespace Edge::Scripting;
+using namespace Mavi::Core;
+using namespace Mavi::Compute;
+using namespace Mavi::Engine;
+using namespace Mavi::Graphics;
+using namespace Mavi::Scripting;
 
 // Here we create a class inherited from Engine::Application,
 // it will manage everything we need, you may also use the API
@@ -30,20 +30,20 @@ public:
         // have Application::Desc class, it can be
         // used to configure external state
 
-        // ED_INFO, ED_WARN and ED_ERROR are debugging
+        // VI_INFO, VI_WARN and VI_ERROR are debugging
         // function that are used to log some info
         // they are working just like printf except that
         // they will fire logging callback, print file,
         // line, time and system possible error if any,
         // also they will print info directly to MSVC IDE,
         // if you are working there
-        ED_INFO("[MyApp] initialization");
+        VI_INFO("[MyApp] initialization");
     }
     ~MyApp() override
     {
         // Internal properties will be released
         // automatically, just destroy your stuff
-        ED_INFO("[MyApp] deinitialization");
+        VI_INFO("[MyApp] deinitialization");
     }
     void Initialize() override
     {
@@ -55,7 +55,7 @@ public:
         // after initialization, it can also limit their frame rate to
         // some value. If something at this stage went wrong, we can
         // destroy the app by calling Stop()
-        ED_INFO("[MyApp] loading some stuff...");
+        VI_INFO("[MyApp] loading some stuff...");
     }
     void ScriptHook() override
     {
@@ -63,7 +63,7 @@ public:
         // if you specified AngelScript support. Here we can
         // register VM interfaces using Script::VirtualMachine object.
         // These interfaces are persistent for each Script::VMContext
-        ED_INFO("[MyApp] registering my script API...");
+        VI_INFO("[MyApp] registering my script API...");
     }
     void Dispatch(Timer* Time) override
     {
@@ -97,21 +97,21 @@ public:
         // a special key that was pressed with Key like SHIFT and CTRL,
         // Virtual is a virtual mapping of a Key, Repeat indicates repeater
         // key and Pressed indicates the state of key
-        ED_INFO("[MyApp] key was %s", Pressed ? "pressed" : "released");
+        VI_INFO("[MyApp] key was %s", Pressed ? "pressed" : "released");
     }
     void InputEvent(char* Buffer, size_t Length) override
     {
         // Input event is called when we have received some UTF-8 text,
         // for example CTRL+V will run this event if it got any text,
         // key input will also receive this event
-        ED_INFO("[MyApp] got input:\n\t%.*s", Length, Buffer);
+        VI_INFO("[MyApp] got input:\n\t%.*s", Length, Buffer);
     }
     void WheelEvent(int X, int Y, bool Horizontal) override
     {
         // Wheel event will be called when cursor was scrolled
         // up/down or right/left, Horizontal indicates direction,
         // X/Y are the scrolling offset
-        ED_INFO("[MyApp] scrolled for %i, %i", X, Y);
+        VI_INFO("[MyApp] scrolled for %i, %i", X, Y);
     }
     void WindowEvent(WindowState NewState, int X, int Y) override
     {
@@ -158,7 +158,7 @@ public:
 
 int main()
 {
-    Edge::Initialize((uint32_t)Edge::Preset::Game);
+    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
     {
         // So here we specify how our app will work and what it should
         // initialize for us.
@@ -209,10 +209,10 @@ int main()
         App->Release();
     }
     // At this stage we are dead, so we are just releasing static stuff
-    // that Edge allocated at Initialize function. Note: Assimp will
+    // that Mavi allocated at Initialize function. Note: Assimp will
     // have some static memory that we can't release, it's a developer
     // decision as i think, at least on Windows.
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return 0;
 }
