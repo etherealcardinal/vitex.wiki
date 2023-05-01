@@ -154,3 +154,32 @@ int main()
     return 0;
 }
 ```
+
+# Blocking streams
+
+In case if you just want to load a file from local storage, remote storage, or compressed .gz file and don't care about thread blocking then use \<OS::File\> API. Beware: WebStream is read-only.
+```cpp
+#include <mavi/mavi.h>
+#include <mavi/core/network.h>
+
+using namespace Mavi::Core;
+using namespace Mavi::Network;
+
+int main()
+{
+    Mavi::Initialize((uint32_t)Mavi::Preset::App);
+    {
+        Console* Debug = Console::Get();
+        Debug->Show();
+
+        Multiplexer::Create(); // We still need to initialize networking APIs to read from sockets, if you don't read from remote stream then you don't have to do that.
+        String Data = OS::File::ReadAsString("https://jsonplaceholder.typicode.com/posts/1"); // Will block for: DNS resolve, connect, write, read and disconnect
+        Debug->WriteLine(Data);
+
+        Debug->Read(1);
+        Debug->Release();
+    }
+    Mavi::Uninitialize();
+    return 0;
+}
+```
