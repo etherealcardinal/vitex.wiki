@@ -80,7 +80,7 @@ public:
             <div class="quad">
                 <quad></quad>
             </div>
-            <div class = "metrics"></div>
+            <div class="metrics"></div>
         )).Show(); // Apply this HTML to current DOM and show it (returns updated DOM); will replace <body> inner HTML with provided value
     }
     void Dispatch(Timer* Time) override
