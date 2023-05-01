@@ -6,15 +6,15 @@
 
 Following program shows how to create a simple HTTP server that can for example process API requests.
 ```cpp
-#include <edge/edge.h>
-#include <edge/core/engine.h> // Will add engine module (application top-level functions)
-#include <edge/core/network.h> // Will add network module (raw protocol socket functions)
-#include <edge/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
+#include <mavi/mavi.h>
+#include <mavi/core/engine.h> // Will add engine module (application top-level functions)
+#include <mavi/core/network.h> // Will add network module (raw protocol socket functions)
+#include <mavi/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
 #include <csignal>
 
-using namespace Edge::Core;
-using namespace Edge::Engine;
-using namespace Edge::Network;
+using namespace Mavi::Core;
+using namespace Mavi::Engine;
+using namespace Mavi::Network;
 
 class MyApp : public Application
 {
@@ -97,7 +97,7 @@ public:
         // processed in any way, Base is root route: "/"
         Site->Base->Callbacks.Access = [](HTTP::Connection* Base)
         {
-            ED_DEBUG("[myapp] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
+            VI_DEBUG("[myapp] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
                 Base->Response.StatusCode,
                 Base->Request.Method,
                 Base->Request.Where.c_str(),
@@ -123,7 +123,7 @@ public:
         // is active (not thread safe)
         if (!Server->Configure(Router))
         {
-            ED_ERR("[myapp] cannot prepare server");
+            VI_ERR("[myapp] cannot prepare server");
             return Stop();
         }
 
@@ -132,21 +132,21 @@ public:
         // some reason, mainly permissions related.
         if (!Server->Listen())
         {
-            ED_ERR("[myapp] cannot listen for connection");
+            VI_ERR("[myapp] cannot listen for connection");
             return Stop();
         }
 
-        ED_INFO("[myapp] listening for http://127.0.0.1:8080");
+        VI_INFO("[myapp] listening for http://127.0.0.1:8080");
     }
     void CloseEvent() override // Called before destructor, when scheduler is still active
     {
-        ED_CLEAR(Server); // Release server here otherwise we could get stuck because scheduler won't be active
+        VI_CLEAR(Server); // Release server here otherwise we could get stuck because scheduler won't be active
     }
 };
 
 int main()
 {
-    Edge::Initialize((uint64_t)Edge::Preset::App);
+    Mavi::Initialize((uint64_t)Mavi::Preset::App);
     {
         Application::Desc Interface;
         Interface.Usage = (size_t)ApplicationSet::NetworkSet;
@@ -154,9 +154,9 @@ int main()
 
         auto* App = new MyApp(&Interface);
         App->Start();
-        ED_RELEASE(App);
+        VI_RELEASE(App);
     }
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return 0;
 }
