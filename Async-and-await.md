@@ -7,11 +7,12 @@
 This program shows how to make a async/await based app:
 
 ```cpp
-#include <edge/edge.h>
-#include <edge/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
 
-using namespace Edge::Core;
-using namespace Edge::Compute;
+#include <mavi/mavi.h>
+#include <mavi/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
+
+using namespace Mavi::Core;
+using namespace Mavi::Compute;
 
 Promise<void> SetTimeout(uint64_t TimeoutMs)
 {
@@ -29,7 +30,7 @@ Promise<void> SetTimeout(uint64_t TimeoutMs)
 
 int main()
 {
-    Edge::Initialize((uint32_t)Edge::Preset::App);
+    Mavi::Initialize((uint32_t)Mavi::Preset::App);
     {
         // Show the Console
         Console* Debug = Console::Get();
@@ -69,7 +70,7 @@ int main()
             Coawait(SetTimeout(1000));
 
             auto End = Schedule::GetClock();
-            Coreturn (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(End - Start).count();
+            Coreturn(uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(End - Start).count();
         });
 
         // Start coasync/coawait testing
@@ -93,7 +94,7 @@ int main()
         Queue->Release();
         Debug->Release();
     }
-    Edge::Uninitialize();
+    Mavi::Uninitialize();
 
     return 0;
 }
