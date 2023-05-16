@@ -40,7 +40,7 @@ Lifetime of custom allocator is dependant on it's allocation strategy. For examp
 
 Mavi has 3 builtin allocators:
 * **Debug allocator**: _high overhead, measurably slow, very informative, high fragmentation._
-* **Default allocator**: _zero overhead, fast, non-informative, measurable fragmentation._
+* **Default allocator**: _zero overhead, very fast, non-informative, measurable fragmentation._
 * **Pool allocator**: _measurable memory overhead, very fast, non-informative, acceptable fragmentation, cache friendly._
 
 # Debug vs. Release
