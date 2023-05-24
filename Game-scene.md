@@ -32,7 +32,7 @@ public:
             is for example a linux terminal with it's own working directory.
 
             This adjustment needs to be made when you are loading local assets, if you use only absolute paths,
-            remote resources or don't load anything then this is not needed
+            remote resources, depend on invokers working dir or don't load anything then this is not needed.
         */
 	OS::Directory::SetWorking(OS::Directory::GetModule().c_str());
     }
