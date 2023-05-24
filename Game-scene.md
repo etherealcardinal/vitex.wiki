@@ -26,6 +26,12 @@ class MyGame : public Application
 public:
     explicit MyGame(Application::Desc* Conf) : Application(Conf)
     {
+        /*
+            Important: this will set all relative paths to resolve to executable directory path,
+            by default working directory is either exe path dir or invoker path dir where invoker
+            is for example a linux terminal with it's own working directory.
+        */
+	OS::Directory::SetWorking(OS::Directory::GetModule().c_str());
     }
     virtual ~MyGame() override = default;
     void Initialize() override
