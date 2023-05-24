@@ -32,7 +32,10 @@ public:
             is for example a linux terminal with it's own working directory.
 
             This adjustment needs to be made when you are loading local assets, if you use only absolute paths,
-            remote resources, depend on invokers working dir or don't load anything then this is not needed.
+            remote resources, depend on invoker's working dir or don't load anything then this is not needed.
+
+            Also note that when you update content manager's environment path it also sets working dir to
+            updated path.
         */
 	OS::Directory::SetWorking(OS::Directory::GetModule().c_str());
     }
