@@ -25,6 +25,7 @@ class MyGame : public Application
 public:
     explicit MyGame(Application::Desc* Conf) : Application(Conf)
     {
+	OS::Directory::SetWorking(OS::Directory::GetModule().c_str());
     }
     virtual ~MyGame() override = default;
     void Initialize() override
