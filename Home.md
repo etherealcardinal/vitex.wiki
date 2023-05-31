@@ -24,7 +24,7 @@ There are no smart pointers used, instead raw pointers with reference counting a
 Allocation/deallocation strategies on top of standard methods:
 * **VI_MALLOC/VI_FREE**: Memory is allocated through custom allocator, can be used for anything but must be initialized in C style.
 * **VI_NEW/VI_DELETE**: Uses custom allocator, can be used for RAII based objects, will be initialized and properly destroyed.
-* **new/AddRef/Release/delete + VI_ASSIGN/VI_REASSIGN/VI_RELEASE/VI_CLEAR**: Object is based on _Mavi::Core::Reference_, created with _new T_, destroyed with _T->Release()_ or _delete T_, uses custom allocator.
+* **new/AddRef/Release/delete + VI_RELEASE/VI_CLEAR**: Object is based on _Mavi::Core::Reference_, created with _new T_, destroyed with _T->Release()_ or _delete T_, uses custom allocator.
 * **Mavi::Core::UPtr\<T\>**: Utilizes one of three strategies above based on _T_, acts like _std::unique_ptr\<T\>_.
 
 There are two basic rules of memory ownership:
