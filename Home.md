@@ -5,6 +5,7 @@
 + [Coroutines](https://github.com/romanpunia/mavi/wiki/Coroutines)
 + [Async and await](https://github.com/romanpunia/mavi/wiki/Async-and-await)
 + [Sheduler debugging example](https://github.com/romanpunia/mavi/wiki/Sheduler-debugging-example)
++ [Memory allocators](https://github.com/romanpunia/mavi/wiki/Memory-allocators)
 
 ### Network
 + [Make a web server](https://github.com/romanpunia/mavi/wiki/Make-a-web-server)
