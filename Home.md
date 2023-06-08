@@ -38,12 +38,12 @@ Library relies on several third party providers, some of them implement such mal
 
 Lifetime of custom allocator is dependant on it's allocation strategy. For example, pool allocator will live for the entirety of application's lifetime, other allocators most probably will live until library deinitialization.
 
-Mavi has 3 builtin global allocators:
+Mavi has 3 built-in global allocators:
 * **Debug allocator**: _high overhead, measurably slow, very informative, high fragmentation._
 * **Default allocator**: _zero overhead, very fast, non-informative, measurable fragmentation._
 * **Cached allocator**: _measurable memory overhead, very fast, non-informative, acceptable fragmentation, cache friendly._
 
-Also 1 buildin local allocator:
+Mavi also has 1 built-in local allocator:
 * **Arena allocator**: thread local (inc. memory), very low memory overhead, fastest overall, low fragmentation.
 
 # Debug vs. Release
