@@ -38,10 +38,13 @@ Library relies on several third party providers, some of them implement such mal
 
 Lifetime of custom allocator is dependant on it's allocation strategy. For example, pool allocator will live for the entirety of application's lifetime, other allocators most probably will live until library deinitialization.
 
-Mavi has 3 builtin allocators:
+Mavi has 3 builtin global allocators:
 * **Debug allocator**: _high overhead, measurably slow, very informative, high fragmentation._
 * **Default allocator**: _zero overhead, very fast, non-informative, measurable fragmentation._
-* **Pool allocator**: _measurable memory overhead, very fast, non-informative, acceptable fragmentation, cache friendly._
+* **Cached allocator**: _measurable memory overhead, very fast, non-informative, acceptable fragmentation, cache friendly._
+
+Also 1 buildin local allocator:
+* **Arena allocator**: thread local (inc. memory), very low memory overhead, fastest overall, low fragmentation.
 
 # Debug vs. Release
 Debug and Release builds for Mavi are pretty different in terms of runtime CPU/RAM overhead. If we leave compiler optimization out of scope, then the code that is sent to compiler may differ a lot, most of the code is covered in assertion statements, debug/trace logging, timers, some of internal structures are completely different for different builds. That is to make debug build as informative as possible in terms of bug tracking.
