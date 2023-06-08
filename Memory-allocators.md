@@ -40,7 +40,7 @@ int main()
                 if VI_ALLOCATOR is enabled then everything that this container
                 will allocate would go through VI_MALLOC/VI_FREE
             */
-            Vector<char> Data1;
+            Vector<char> Data1; // This COULD be and alias to std::vector
             Data1.reserve(64);
         }
 
