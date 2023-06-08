@@ -63,10 +63,14 @@ int main()
             while (Iterations++ < 16)
             {
                 UAlloc<ArenaAllocator> Unique(Allocator); // Bind local allocator to current scope
-                char* Buffer = VI_MALLOC(char, sizeof(char) * 1024 * 16); // We can allocate more memory than allocator has
+                /* We can allocate more memory than allocator has, it will restructure internal buffers accordingly */
+                char* Buffer = VI_MALLOC(char, sizeof(char) * 1024 * 16);
                 VI_FREE(Buffer);
 
-                // After the end of UAlloc scope it will reset the allocator and shrink internal buffers if needed
+                /*
+                    After the end of UAlloc scope it will reset the local allocator and shrink internal buffers from
+                    multiple memory chunks to single big chunk if needed
+                */
             }
             
             // Allocator will free internal buffers here
