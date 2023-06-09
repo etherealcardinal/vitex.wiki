@@ -49,7 +49,7 @@ public:
                     Enqueued.push(Data); // Add update to queue (thread-safe)
                 });
 
-                while (Queue->IsPresentAndActive()) // Will be active when sheduler is active
+                while (Queue->IsAvailable()) // Will be active when sheduler is active
                 {
                     std::queue<Schedule::ThreadDebug> Pending; // Swap queues to unlock the mutex as fast as possible
                     {
