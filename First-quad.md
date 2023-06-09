@@ -125,7 +125,7 @@ public:
 int main()
 {
     // Init
-    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
+    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
     {
         Application::Desc Init;
         // Disable VSync to see how it goes
@@ -145,9 +145,6 @@ int main()
         App->Start();
         App->Release();
     }
-    // Deinit
-    Mavi::Uninitialize();
-
     return 0;
 }
 ```
