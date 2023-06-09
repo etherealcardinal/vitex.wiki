@@ -158,7 +158,7 @@ public:
 
 int main()
 {
-    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
+    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
     {
         // So here we specify how our app will work and what it should
         // initialize for us.
@@ -208,12 +208,6 @@ int main()
         // we will get here, so we will release our resources
         App->Release();
     }
-    // At this stage we are dead, so we are just releasing static stuff
-    // that Mavi allocated at Initialize function. Note: Assimp will
-    // have some static memory that we can't release, it's a developer
-    // decision as i think, at least on Windows.
-    Mavi::Uninitialize();
-
     return 0;
 }
 ```
