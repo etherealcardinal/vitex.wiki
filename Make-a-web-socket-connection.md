@@ -17,7 +17,7 @@ using namespace Mavi::Network;
 
 int main()
 {
-    Mavi::Initialize((uint32_t)Mavi::Preset::App);
+    Mavi::Runtime Scope;
     {
         // Basically, same stuff we did in HTTP request example
         Console* Debug = Console::Get();
@@ -29,7 +29,6 @@ int main()
         Schedule* Queue = Schedule::Get();
         Queue->Start(Policy);
 
-        Multiplexer::Create(1);
         Coasync<void>([Debug, Queue]() -> Promise<void>
         {
             // I don't really know any free and online
@@ -144,14 +143,12 @@ int main()
         });
 
         while (Queue->IsActive())
-            Multiplexer::Dispatch(200);
+            Multiplexer::Get()->Dispatch(200);
 
         Queue->Release();
         Debug->Read(1);
         Debug->Release();
     }
-    Mavi::Uninitialize();
-
     return 0;
 }
 ```
