@@ -16,7 +16,7 @@ using namespace Mavi::Network;
 
 int main()
 {
-    Mavi::Initialize((uint32_t)Mavi::Preset::App);
+    Mavi::Runtime Scope;
     {
         Console* Debug = Console::Get();
         Debug->Show();
@@ -130,8 +130,6 @@ int main()
         // Destroy console
         Debug->Release();
     }
-    Mavi::Uninitialize();
-
     return 0;
 }
 ```
@@ -148,7 +146,7 @@ using namespace Mavi::Network;
 
 int main()
 {
-    Mavi::Initialize((uint32_t)Mavi::Preset::App);
+    Mavi::Runtime Scope;
     {
         Console* Debug = Console::Get();
         Debug->Show();
@@ -160,7 +158,6 @@ int main()
         Debug->Read(1);
         Debug->Release();
     }
-    Mavi::Uninitialize();
     return 0;
 }
 ```
