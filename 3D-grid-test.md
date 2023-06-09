@@ -121,10 +121,8 @@ int main()
     Init.Activity.Maximized = true;
     Init.Environment = "content";
 
-    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
+    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init);
-    Mavi::Uninitialize();
-
     return ExitCode;
 }
 ```
