@@ -36,12 +36,6 @@ int main()
         Schedule* Queue = Schedule::Get();
         Queue->Start(Policy);
 
-        // this function will create all the
-        // needed data for Network::Multiplexer,
-        // we will use 1 event at most because
-        // we have only one connection
-        Multiplexer::Create(1);
-
         // Request a new coroutine that
         // returns nothing (void), function
         // passed in Coasync will be executed
@@ -151,7 +145,6 @@ int main()
         Console* Debug = Console::Get();
         Debug->Show();
 
-        Multiplexer::Create(); // We still need to initialize networking APIs to read from sockets, if you don't read from remote stream then you don't have to do that.
         String Data = OS::File::ReadAsString("https://jsonplaceholder.typicode.com/posts/1"); // Will block for: DNS resolve, connect, write, read and disconnect
         Debug->WriteLine(Data);
 
