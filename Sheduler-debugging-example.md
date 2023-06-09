@@ -205,10 +205,7 @@ int main()
     Application::Desc Interface;
     Interface.Activity.Centered = true;
 
-    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
-    int ExitCode = Application::StartApp<MyApp>(&Interface);
-    Mavi::Uninitialize();
-
-    return ExitCode;
+    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
+    return Application::StartApp<MyApp>(&Interface);
 }
 ```
