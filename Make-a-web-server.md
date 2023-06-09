@@ -146,18 +146,11 @@ public:
 
 int main()
 {
-    Mavi::Initialize((uint64_t)Mavi::Preset::App);
-    {
-        Application::Desc Interface;
-        Interface.Usage = (size_t)ApplicationSet::NetworkSet;
-        Interface.Daemon = true; // Daemon is just mode where Dispatch() or Publish() are not used at all so we reduce CPU load by ignoring them
+    Application::Desc Interface;
+    Interface.Usage = (size_t)ApplicationSet::NetworkSet;
+    Interface.Daemon = true; // Daemon is just mode where Dispatch() or Publish() are not used at all so we reduce CPU load by ignoring them
 
-        auto* App = new MyApp(&Interface);
-        App->Start();
-        VI_RELEASE(App);
-    }
-    Mavi::Uninitialize();
-
-    return 0;
+    Mavi::Runtime Scope;
+    return Application::StartApp<MyApp>(&Interface);
 }
 ```
