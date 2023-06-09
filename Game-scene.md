@@ -241,10 +241,8 @@ int main()
     Init.Activity.Title = "Demo";
     Init.Environment = "content"; // Directory to load content from
 
-    Mavi::Initialize((uint32_t)Mavi::Preset::Game);
+    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init); // Easier way to start an app (will create and destroy), also returns exit code that can be used
-    Mavi::Uninitialize();
-
     return ExitCode;
 }
 ```
