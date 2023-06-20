@@ -44,7 +44,7 @@ int main()
             // set socket timeout to zero which means
             // no timeout
             HTTP::Client* Client = new HTTP::Client(0);
-            if (Coawait(Client->Connect(&Address, true)) >= 0)
+            if (Coawait(Client->Connect(&Address, true)))
             {
                 // Here we are requesting a websocket context
                 // it will be created if it was not already
