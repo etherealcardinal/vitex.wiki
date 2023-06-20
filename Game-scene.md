@@ -37,7 +37,7 @@ public:
             Also note that when you update content manager's environment path it also sets working dir to
             updated path.
         */
-	OS::Directory::SetWorking(OS::Directory::GetModule().c_str());
+	OS::Directory::SetWorking(OS::Directory::GetModule()->c_str());
     }
     virtual ~MyGame() override = default;
     void Initialize() override
