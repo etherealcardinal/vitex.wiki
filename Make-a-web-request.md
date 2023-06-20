@@ -36,13 +36,16 @@ int main()
         Schedule* Queue = Schedule::Get();
         Queue->Start(Policy);
 
+        // Create a client with 5000 ms read/write timeout
+        HTTP::Client* Client = new HTTP::Client(5000);
+
         // Request a new coroutine that
         // returns nothing (void), function
         // passed in Coasync will be executed
         // randomly in first available thread
         // in scheduler's thread pool in this
         // case
-        Coasync<void>([Debug, Queue]() -> Promise<void>
+        Coasync<void>([Client, Queue, Debug]() -> Promise<void>
         {
             // Network::RemoteHost holds a readable address
             RemoteHost Address;
@@ -53,6 +56,15 @@ int main()
             // Indicate that we want SSL support
             Address.Secure = true;
 
+            // Connect to remote server with our hostname (async = true)
+            auto Connected = Coawait(Client->Connect(&Address, true));
+            if (!Connected)
+            {
+                // For this example we assume that server is online
+                Debug->WriteLine("[err] cannot connect to host: " + Connected.What());
+                CoreturnVoid; // Needed for compatibility between stack-based and generator-based coroutines
+            }
+
             // HTTP::RequestFrame holds data about future
             // request such as version, method, URI, headers,
             // cookies, query and other
@@ -61,27 +73,21 @@ int main()
             // HTTP version is 1.1 and default method is GET
             Request.URI.assign("/posts/1");
 
-            // HTTP::ResponseFrame holds data about
-            // server's response, but only headers section
-            HTTP::ResponseFrame* Response;
-
-            // Create a client with 5000 ms read/write timeout
-            HTTP::Client* Client = new HTTP::Client(5000);
-            // Connect to remote server with our hostname (async = true)
-            if (Coawait(Client->Connect(&Address, true)) < 0)
+            // Coawait for response frame
+            auto Future = Coawait(Client->Send(std::move(Request)));
+            if (!Future)
             {
                 // For this example we assume that server is online
-                Debug->WriteLine("[err] cannot connect to host");
-                goto Stop;
+                Debug->WriteLine("[err] cannot send the request: " + Future.What());
+                CoreturnVoid;
             }
 
-            // Coawait for response frame
-            Response = Coawait(Client->Send(std::move(Request)));
+            HTTP::ResponseFrame* Response = *Future;
             if (!Response->IsOK())
             {
                 // For this example we assume that server would respond with code between [200, 400)
                 Debug->fWriteLine("[err] response %i %s", (int)Response->StatusCode, std::to_string(Response->StatusCode).c_str());
-                goto Stop;
+                CoreturnVoid;
             }
 
             // Consume response body and save it in memory,
@@ -92,25 +98,27 @@ int main()
             {
                 // For this example we assume that server responds with small enough and valid body
                 Debug->WriteLine("[err] cannot consume response body");
-                goto Stop;
+                CoreturnVoid;
             }
 
             // If body was fetched then we write it out to console,
             // note response buffer is a vector<char>
             Debug->WriteLine(Response->Content.GetText());
-        Stop:
+            CoreturnVoid;
+        }).When([Client, Queue]()
+        {
             // Close HTTP connection,
             // if you forget about it,
             // close will be called in
             // destructor but it will
             // most propably be blocking
-            Coawait(Client->Close());
-            // Destroy HTTP client
-            Client->Release();
-            // Stop scheduler and break main loop
-            Queue->Stop();
-
-            CoreturnVoid; // Needed for compatibility between stack-based and generator-based coroutines
+            Client->Close().When([Client, Queue](ExpectsIO<void>&&)
+            {
+                // Destroy HTTP client
+                Client->Release();
+                // Stop scheduler and break main loop
+                Queue->Stop();
+            });
         });
 
         // Await for results
@@ -145,8 +153,11 @@ int main()
         Console* Debug = Console::Get();
         Debug->Show();
 
-        String Data = OS::File::ReadAsString("https://jsonplaceholder.typicode.com/posts/1"); // Will block for: DNS resolve, connect, write, read and disconnect
-        Debug->WriteLine(Data);
+        auto Data = OS::File::ReadAsString("https://jsonplaceholder.typicode.com/posts/1"); // Will block for: DNS resolve, connect, write, read and disconnect
+        if (Data)
+            Debug->WriteLine(*Data);
+        else
+            Debug->WriteLine("*not found*");
 
         Debug->Read(1);
         Debug->Release();
