@@ -88,10 +88,10 @@ public:
         static double Timeout = 0.0; // Save last time we updated the GUI
         if (Time->GetElapsedMills() - Timeout > 500.0) // If last time we updated the GUI was later than 500 ms then perform update
         {
-            String HTML = Form(VI_STRINGIFY(
+            String HTML = Stringify::Text(VI_STRINGIFY(
                 <p>%i <span>fps</span></p>
                 <p>%f <span>ms</span></p>
-                ), (int)Time->GetFrames(), Time->GetStep() * 1000.0).R(); // Generate two text elements with FPS and frame time
+                ), (int)Time->GetFrames(), Time->GetStep() * 1000.0); // Generate two text elements with FPS and frame time
 
             GetGUI()->ReplaceHTML(".metrics", HTML); // Fetch current GUI context and replace inner HTML of element that is matching ".metrics" selector
             Timeout = Time->GetElapsedMills(); // Save last updated time
