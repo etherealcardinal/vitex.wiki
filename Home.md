@@ -4,6 +4,7 @@
 + [Quickstart](https://github.com/romanpunia/mavi/wiki/Quickstart)
 + [Coroutines](https://github.com/romanpunia/mavi/wiki/Coroutines)
 + [Async and await](https://github.com/romanpunia/mavi/wiki/Async-and-await)
++ [Expectations](https://github.com/romanpunia/mavi/wiki/Expectations)
 + [Sheduler debugging example](https://github.com/romanpunia/mavi/wiki/Sheduler-debugging-example)
 + [Memory allocators](https://github.com/romanpunia/mavi/wiki/Memory-allocators)
 
