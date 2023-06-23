@@ -3,22 +3,23 @@
 ### Core
 + [Quickstart](https://github.com/romanpunia/mavi/wiki/Quickstart)
 + [Coroutines](https://github.com/romanpunia/mavi/wiki/Coroutines)
-+ [Async and await](https://github.com/romanpunia/mavi/wiki/Async-and-await)
++ [Promises](https://github.com/romanpunia/mavi/wiki/Async-and-await)
++ [Generators](https://github.com/romanpunia/mavi/wiki/Generators)
 + [Expectations](https://github.com/romanpunia/mavi/wiki/Expectations)
-+ [Sheduler debugging example](https://github.com/romanpunia/mavi/wiki/Sheduler-debugging-example)
-+ [Memory allocators](https://github.com/romanpunia/mavi/wiki/Memory-allocators)
++ [Sheduler](https://github.com/romanpunia/mavi/wiki/Sheduler-debugging-example)
++ [Allocators](https://github.com/romanpunia/mavi/wiki/Memory-allocators)
 
 ### Network
-+ [Make a web server](https://github.com/romanpunia/mavi/wiki/Make-a-web-server)
-+ [Make a web request](https://github.com/romanpunia/mavi/wiki/Make-a-web-request)
-+ [Make a web socket connection](https://github.com/romanpunia/mavi/wiki/Make-a-web-socket-connection)
++ [WebServer](https://github.com/romanpunia/mavi/wiki/Make-a-web-server)
++ [WebClient](https://github.com/romanpunia/mavi/wiki/Make-a-web-request)
++ [WebSocket](https://github.com/romanpunia/mavi/wiki/Make-a-web-socket-connection)
 
 ### Engine
-+ [Create a window](https://github.com/romanpunia/mavi/wiki/Create-a-window)
-+ [First quad](https://github.com/romanpunia/mavi/wiki/First-quad)
-+ [Game scene](https://github.com/romanpunia/mavi/wiki/Game-scene)
-+ [3D grid test](https://github.com/romanpunia/mavi/wiki/3D-grid-test)
-+ [GUI usage example](https://github.com/romanpunia/mavi/wiki/GUI-usage-example)
++ [Window](https://github.com/romanpunia/mavi/wiki/Create-a-window)
++ [Quads](https://github.com/romanpunia/mavi/wiki/First-quad)
++ [Scene](https://github.com/romanpunia/mavi/wiki/Game-scene)
++ [3D Grid](https://github.com/romanpunia/mavi/wiki/3D-grid-test)
++ [GUI](https://github.com/romanpunia/mavi/wiki/GUI-usage-example)
 
 # Memory management
 There are no smart pointers used, instead raw pointers with reference counting are used. _Unique<T>_ is just an alias for _T*_ pointer, nothing more. Reference counting is used mostly for script engine virtual machine not for actual C++ code, you can use it within C++ if you want, every heap allocated object is based on _Mavi::Core::Reference_. Still, implementation of unique pointer exists, it is designed for usage outside of library and can be safely used with custom allocators of Mavi.
