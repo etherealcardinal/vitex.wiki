@@ -29,14 +29,14 @@ int main()
     // Pop new coroutine, it will not be executed
     // until call to Resume(Coroutine*), Resume()
     // or Dispatch
-    Coroutine* Routine = State->Pop([Debug]()
+    Coroutine* Routine = State->Pop([State, Debug]()
     {
         // Logs coroutine enter
         Debug->WriteLine("coroutine-enter");
 
         // Suspend (yield) execution and return to
         // caller by switching contexts
-        Cosuspend();
+        State->Suspend();
 
         // After this log line we will be automatically
         // returned to caller's context
