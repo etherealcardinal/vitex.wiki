@@ -41,20 +41,26 @@ int main()
         // returned to caller's context
         Debug->WriteLine("coroutine-exit");
     });
+    // Optional return callback, called only once then gets reset
+    Routine->Return = [Debug]()
+    {
+        // This line will be executed after coroutine calls Suspend()
+        Debug->WriteLine("coroutine-suspend");
+    };
 
     // Here we about to start processing coroutines
-    Debug->WriteLine("caller-enter");
+    Debug->WriteLine("main-enter");
 
     // Resuming specific coroutine until
     // it has finished the execution
-    while (State->Resume(Routine) != Coexecution::Finished)
+    while (State->Resume(Routine) != Coexecution::Finished) // while (State->Dispatch())
     {
-        // This line will be executed when coroutine calls Suspend()
-        Debug->WriteLine("caller-suspend");
+        // This line will be executed when execution is interrupted
+        Debug->WriteLine("main-dispatch");
     }
 
     // We are done processing coroutines
-    Debug->WriteLine("caller-exit");
+    Debug->WriteLine("main-exit");
 
     // Hold execution
     Debug->Read(1);
