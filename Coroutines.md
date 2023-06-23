@@ -27,8 +27,7 @@ int main()
     Costate* State = new Costate();
 
     // Pop new coroutine, it will not be executed
-    // until call to Resume(Coroutine*), Resume()
-    // or Dispatch
+    // until call to Resume(Coroutine*) or Dispatch()
     Coroutine* Routine = State->Pop([State, Debug]()
     {
         // Logs coroutine enter
