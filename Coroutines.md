@@ -47,11 +47,10 @@ int main()
     Debug->WriteLine("caller-enter");
 
     // Resuming specific coroutine until
-    // it finished
+    // it has finished the execution
     while (State->Resume(Routine) != -1)
     {
-        // This line will be executed when coroutine
-        // calls Cosuspend() or Suspend()
+        // This line will be executed when coroutine calls Suspend()
         Debug->WriteLine("caller-suspend");
     }
 
