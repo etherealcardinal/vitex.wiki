@@ -47,7 +47,7 @@ int main()
 
     // Resuming specific coroutine until
     // it has finished the execution
-    while (State->Resume(Routine) != -1)
+    while (State->Resume(Routine) != Coexecution::Finished)
     {
         // This line will be executed when coroutine calls Suspend()
         Debug->WriteLine("caller-suspend");
