@@ -10,7 +10,6 @@ The following program shows a window and a console that outputs current schedule
 # Sheduler debugging example
 
 ```cpp
-
 // This header file includes only library init/deinit and core module
 #include <mavi/mavi.h>
 #include <mavi/core/engine.h>
@@ -30,20 +29,20 @@ public:
     virtual ~MyApp() = default;
     void Initialize() override
     {
-        OS::SetLogActive(false); // Disable system log
+        ErrorHandling::SetFlag(LogOption::Active, false); // Disable system log
         Schedule::Get()->SetTask([]() // Enqueue task that will be executed when scheduler becomes active
         {
             std::thread([]() // Start a new detached thread (to avoid std::terminate)
             {
-                std::map<std::thread::id, std::pair<bool, Schedule::ThreadDebug>> Threads; // Current state
-                std::queue<Schedule::ThreadDebug> Enqueued; // Updates to current state
+                std::map<std::thread::id, std::pair<bool, Schedule::ThreadMessage>> Threads; // Current state
+                std::queue<Schedule::ThreadMessage> Enqueued; // Updates to current state
                 std::mutex Mutex; // Synchronization
 
                 Console* Output = Console::Get(); // Show console
                 Output->Show();
 
                 Schedule* Queue = Schedule::Get(); // Set a thread debug callback
-                Queue->SetDebugCallback([&Enqueued, &Mutex](const Schedule::ThreadDebug& Data)
+                Queue->SetDebugCallback([&Enqueued, &Mutex](const Schedule::ThreadMessage& Data)
                 {
                     std::unique_lock<std::mutex> Unique(Mutex);
                     Enqueued.push(Data); // Add update to queue (thread-safe)
@@ -51,7 +50,7 @@ public:
 
                 while (Queue->IsAvailable()) // Will be active when sheduler is active
                 {
-                    std::queue<Schedule::ThreadDebug> Pending; // Swap queues to unlock the mutex as fast as possible
+                    std::queue<Schedule::ThreadMessage> Pending; // Swap queues to unlock the mutex as fast as possible
                     {
                         std::unique_lock<std::mutex> Unique(Mutex);
                         Pending.swap(Enqueued);
@@ -66,12 +65,15 @@ public:
                     while (!Pending.empty()) // Apply all updates to current state
                     {
                         auto& Data = Pending.front();
-                        auto& Thread = Threads[Data.Id];
-                        Thread.second.State = Data.State;
-                        Thread.second.Type = Data.Type;
-                        Thread.second.Tasks += Data.Tasks; // Append tasks count
-                        if (Data.Tasks > 0) // Set as updated if this thread has processed some tasks
-                            Thread.first = true;
+                        if (Data.Thread != nullptr)
+                        {
+                            auto& Thread = Threads[Data.Thread->Id];
+                            Thread.second.State = Data.State;
+                            Thread.second.Thread = Data.Thread;
+                            Thread.second.Tasks += Data.Tasks; // Append tasks count
+                            if (Data.Tasks > 0) // Set as updated if this thread has processed some tasks
+                                Thread.first = true;
+                        }
                         Pending.pop();
                     }
 
@@ -82,19 +84,19 @@ public:
                     for (auto& Next : Threads)
                     {
                         const char* Type;
-                        switch (Next.second.second.Type) // Get thread name from type
+                        switch (Next.second.second.Thread->Type) // Get thread name from type
                         {
-                            case Difficulty::Coroutine:
-                                Type = "COROUTINE";
+                            case Difficulty::Async:
+                                Type = "ASYNC";
                                 break;
-                            case Difficulty::Light:
-                                Type = "LIGHT";
+                            case Difficulty::Simple:
+                                Type = "SIMPLE";
                                 break;
-                            case Difficulty::Heavy:
-                                Type = "HEAVY";
+                            case Difficulty::Blocking:
+                                Type = "BLOCKING";
                                 break;
-                            case Difficulty::Clock:
-                                Type = "CLOCK";
+                            case Difficulty::Timeout:
+                                Type = "TIMEOUT";
                                 break;
                             default:
                                 Type = "UNKNOWN";
@@ -141,8 +143,8 @@ public:
                                 Output->ColorBegin(StdColor::Red);
                                 break;
                             case Schedule::ThreadTask::Sleep:
-                                State = "SLEEP";
-                                Output->ColorBegin(Next.second.first ? StdColor::Red : StdColor::Gray); // If has changed and went to sleep then paint red
+                                State = Next.second.first ? "PROCESS" : "SLEEP";
+                                Output->ColorBegin(Next.second.first ? StdColor::Green : StdColor::Gray); // If has changed and went to sleep then paint green
                                 break;
                             case Schedule::ThreadTask::Despawn:
                                 State = "DESPAWN";
@@ -154,7 +156,7 @@ public:
                                 break;
                         }
 
-                        String Line = Form("THREAD [%s] %s -> %llu", Type, State, (uint64_t)Next.second.second.Tasks).R(); // Make a line thread N
+                        String Line = Stringify::Text("THREAD [%s] %s -> %llu", Type, State, (uint64_t)Next.second.second.Tasks); // Make a line thread N
                         while (Line.size() < Width - 1) // Depending on width of console add padding to replace old characters
                             Line.push_back(' ');
 
