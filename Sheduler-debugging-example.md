@@ -89,11 +89,8 @@ public:
                             case Difficulty::Async:
                                 Type = "ASYNC";
                                 break;
-                            case Difficulty::Simple:
-                                Type = "SIMPLE";
-                                break;
-                            case Difficulty::Blocking:
-                                Type = "BLOCKING";
+                            case Difficulty::Normal:
+                                Type = "NORMAL";
                                 break;
                             case Difficulty::Timeout:
                                 Type = "TIMEOUT";
