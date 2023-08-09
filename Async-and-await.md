@@ -69,7 +69,7 @@ int main()
         Coawait(SetTimeout(1000));
 
         auto End = Schedule::GetClock();
-        Coreturn(uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(End - Start).count();
+        Coreturn (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(End - Start).count();
     });
 
     // Start coasync/coawait testing
