@@ -25,8 +25,7 @@ int main()
         // of threads is 3, here we specify
         // only task worker threads not
         // including timer worker thread,
-        // 1 thread for light tasks and 1
-        // thread for heavy tasks
+        // 1 thread normal tasks
         Schedule::Desc Policy = Schedule::Desc(2);
 
         // Here we acquire and start the
