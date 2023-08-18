@@ -10,9 +10,9 @@
 + [Allocators](https://github.com/romanpunia/mavi/wiki/Memory-allocators)
 
 ### Network
-+ [WebServer](https://github.com/romanpunia/mavi/wiki/Make-a-web-server)
-+ [WebClient](https://github.com/romanpunia/mavi/wiki/Make-a-web-request)
-+ [WebSocket](https://github.com/romanpunia/mavi/wiki/Make-a-web-socket-connection)
++ [HTTP Server](https://github.com/romanpunia/mavi/wiki/Make-a-web-server)
++ [HTTP Client](https://github.com/romanpunia/mavi/wiki/Make-a-web-request)
++ [HTTP Web Sockets](https://github.com/romanpunia/mavi/wiki/Make-a-web-socket-connection)
 
 ### Engine
 + [Window](https://github.com/romanpunia/mavi/wiki/Create-a-window)
