@@ -27,8 +27,7 @@ int main()
         // including timer worker thread,
         // 1 thread for light tasks and 1
         // thread for heavy tasks
-        Schedule::Desc Policy;
-        Policy.SetThreads(2);
+        Schedule::Desc Policy = Schedule::Desc(2);
 
         // Here we acquire and start the
         // scheduler, it is a singleton
