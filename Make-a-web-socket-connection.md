@@ -23,8 +23,7 @@ int main()
         Console* Debug = Console::Get();
         Debug->Show();
 
-        Schedule::Desc Policy;
-        Policy.SetThreads(2);
+        Schedule::Desc Policy = Schedule::Desc(2);
 
         Schedule* Queue = Schedule::Get();
         Queue->Start(Policy);
