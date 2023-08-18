@@ -134,6 +134,60 @@ int main()
 }
 ```
 
+# Non-blocking requests with fetch API
+
+Fetch API was implemented to simplify async requests to HTTP servers, it does share some similarities with JavaScript fetch API. It does everything that was done in previous example but under the hood. It has less control but is fully async. This example does not use coroutines because there is only one async invocation so it is more wise to just use a callback.
+Following program shows how to make HTTP requests using non-blocking sockets with simplified API:
+```cpp
+#include <mavi/mavi.h>
+#include <mavi/core/network.h>
+#include <mavi/network/http.h>
+
+using namespace Mavi::Core;
+using namespace Mavi::Network;
+
+int main()
+{
+    Mavi::Runtime Scope;
+    {
+        Console* Debug = Console::Get();
+        Debug->Show();
+
+        Schedule* Queue = Schedule::Get();
+        Queue->Start(Schedule::Desc(2));
+
+        HTTP::FetchFrame Options;
+        Options.Timeout = 3000; // 3 seconds read/write timeout
+        Options.MaxSize = 1024 * 1024; // Up to 1 mb response body will be stored in memory
+
+        // Using fetch API (with all arguments), could be done using coroutines if needed
+        HTTP::Fetch("https://jsonplaceholder.typicode.com/posts/1", "GET", Options).When([Debug, Queue](ExpectsIO<HTTP::ResponseFrame>&& Response)
+        {
+            if (Response)
+            {
+                if (Response->IsOK())
+                    Debug->WriteLine(Response->Content.GetText());
+                else if (Response->IsUndefined())
+                    Debug->WriteLine("[err] cannot connect to remote server");
+                else
+                    Debug->WriteLine("[err] remote server refused to respond");
+            }
+            else
+                Debug->WriteLine("[err] cannot send request to remote server: " + Response.What());
+            Queue->Stop();
+        });
+
+        while (Queue->IsActive())
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+        Queue->Release();
+        Debug->Read(1);
+        Debug->Release();
+    }
+    return 0;
+}
+```
+
 # Blocking streams
 
 In case if you just want to load a file from local storage, remote storage, or compressed .gz file and don't care about thread blocking then use \<OS::File\> API. Beware: WebStream is read-only.
