@@ -171,17 +171,14 @@ int main()
         // Using fetch API (with all arguments), could be done using coroutines if needed
         HTTP::Fetch("https://jsonplaceholder.typicode.com/posts/1", "GET", Options).When([Debug, Queue](ExpectsIO<HTTP::ResponseFrame>&& Response)
         {
-            if (Response)
-            {
-                if (Response->IsOK())
-                    Debug->WriteLine(Response->Content.GetText());
-                else if (Response->IsUndefined())
-                    Debug->WriteLine("[err] cannot connect to remote server");
-                else
-                    Debug->WriteLine("[err] remote server refused to respond");
-            }
-            else
+            if (!Response)
                 Debug->WriteLine("[err] cannot send request to remote server: " + Response.What());
+            else if (Response->IsOK())
+                Debug->WriteLine(Response->Content.GetText());
+            else if (Response->IsUndefined())
+                Debug->WriteLine("[err] cannot connect to remote server");
+            else
+                Debug->WriteLine("[err] remote server refused to respond");
             Queue->Stop();
         });
 
