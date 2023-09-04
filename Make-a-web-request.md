@@ -36,8 +36,8 @@ int main()
 
         /*
             // This is an optional socket caching singleton,
-            // if timeout is non zero then after socket connections
-            // will be cached and reused by other clients of same server.
+            // if timeout is non zero then socket connections will
+            // be cached and reused by other clients of same server.
             Uplinks* Cache = Uplinks::Get();
             Cache->SetTimeout(10000); // 10s cache timeout
         */
