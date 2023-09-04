@@ -129,7 +129,7 @@ int main()
                 Debug->WriteLine("[err] cannot connect to host");
 
             // Close websocket connection
-            Coawait(Client->Close());
+            Coawait(Client->Disconnect());
 
             // If you will to reuse this connection for
             // HTTP requests (non-websocket) then you must
