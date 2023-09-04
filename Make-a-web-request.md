@@ -109,8 +109,8 @@ int main()
             // if you forget about it,
             // close will be called in
             // destructor but it will
-            // most propably be blocking
-            Client->Close().When([Client, Queue](ExpectsIO<void>&&)
+            // most propably be a connection reset
+            Client->Disconnect().When([Client, Queue](ExpectsIO<void>&&)
             {
                 // Destroy HTTP client
                 Client->Release();
