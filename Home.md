@@ -21,9 +21,6 @@
 + [3D Grid](https://github.com/romanpunia/mavi/wiki/3D-grid-test)
 + [GUI](https://github.com/romanpunia/mavi/wiki/GUI-usage-example)
 
-# Memory management
-There are no smart pointers used, instead raw pointers with reference counting are used. _Unique<T>_ is just an alias for _T*_ pointer, nothing more. Reference counting is used mostly for script engine virtual machine not for actual C++ code, you can use it within C++ if you want, every heap allocated object is based on _Mavi::Core::Reference_. Still, implementation of unique pointer exists, it is designed for usage outside of library and can be safely used with custom allocators of Mavi.
-
 Allocation/deallocation strategies on top of standard methods:
 * **VI_MALLOC/VI_FREE**: Memory is allocated through custom allocator, can be used for anything but must be initialized in C style.
 * **VI_NEW/VI_DELETE**: Uses custom allocator, can be used for RAII based objects, will be initialized and properly destroyed.
