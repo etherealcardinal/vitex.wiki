@@ -21,16 +21,6 @@
 + [3D Grid](https://github.com/romanpunia/mavi/wiki/3D-grid-test)
 + [GUI](https://github.com/romanpunia/mavi/wiki/GUI-usage-example)
 
-Allocation/deallocation strategies on top of standard methods:
-* **VI_MALLOC/VI_FREE**: Memory is allocated through custom allocator, can be used for anything but must be initialized in C style.
-* **VI_NEW/VI_DELETE**: Uses custom allocator, can be used for RAII based objects, will be initialized and properly destroyed.
-* **new/AddRef/Release/delete + VI_RELEASE/VI_CLEAR**: Object is based on _Mavi::Core::Reference_, created with _new T_, destroyed with _T->Release()_ or _delete T_, uses custom allocator.
-* **Mavi::Core::UPtr\<T\>**: Utilizes one of three strategies above based on _T_, acts like _std::unique_ptr\<T\>_.
-
-There are two basic rules of memory ownership:
-* If function accepts a pointer argument like _char*_ then it means that it will not delete it, it may only read or modify the contents. If function returns a pointer like _char*_ then this pointer should not be deleted manually; in some cases manual deletion is considered OK (singletons, tree structures like Schema).
-* If function accepts a pointer alias argument like _Mavi::Core::Unique<char>_ then it will delete it now or later (means ownership is lost). If function returns a pointer like _Mavi::Core::Unique<char>_ then this pointer should be deleted manually.
-
 # Memory allocators
 Mavi supports custom allocators that mimic interface of malloc/free (note: realloc is not supported), it's main purpose is either to increase performance, reduce memory usage or increase amount of information about memory usage. Almost all heap allocations are going through Mavi's custom allocator including standard library containers. Standard allocator can be replaced or left as is if convinience is important, because standard containers could be used with custom allocators they are redefined so that transition between different allocators are usually just a matter of an additional compiler definition.
 
