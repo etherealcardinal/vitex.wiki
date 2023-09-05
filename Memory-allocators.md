@@ -2,6 +2,21 @@
 
 None
 
+# Memory allocators
+Mavi supports custom allocators that mimic interface of malloc/free (note: realloc is not supported), it's main purpose is either to increase performance, reduce memory usage or increase amount of information about memory usage. Almost all heap allocations are going through Mavi's custom allocator including standard library containers. Standard allocator can be replaced or left as is if convinience is important, because standard containers could be used with custom allocators they are redefined so that transition between different allocators are usually just a matter of an additional compiler definition.
+
+Library relies on several third party providers, some of them implement such malloc/free interface that could be overriden by Mavi, others don't. This applies some restrictions on Mavi's allocator. It controls most of the memory but not all of it. Mavi also manages memory that was requested before library initialization such as dynamic initialization memory (eg. global variable allocated memory). This memory is then transfered to custom allocator upon library initialization.
+
+Lifetime of custom allocator is dependant on it's allocation strategy. For example, pool allocator will live for the entirety of application's lifetime, other allocators most probably will live until library deinitialization.
+
+Mavi has 3 built-in global allocators:
+* **Debug allocator**: _high overhead, measurably slow, very informative, high fragmentation._
+* **Default allocator**: _zero overhead, very fast, non-informative, measurable fragmentation._
+* **Cached allocator**: _measurable memory overhead, very fast, non-informative, acceptable fragmentation, cache friendly._
+
+Mavi also has 1 built-in local allocator:
+* **Arena allocator**: thread local (inc. memory), very low memory overhead, fastest overall, low fragmentation.
+
 # Example
 
 This program shows how to use memory allocators:
