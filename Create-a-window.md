@@ -174,16 +174,12 @@ int main()
         // Set window height
         Interface.Activity.Height = 450;
         // Use single-threaded model
-        Interface.Parallel = false;
+        Interface.Scheduler.Parallel = false;
         // Search for resources in content directory that should be
         // located around executable
         Interface.Directory = "content";
         // How much thread workers do we want
         Interface.Threads = 0;
-        // How much coroutines each thread worker can run
-        Interface.Coroutines = 16;
-        // How much memory we want to allocate for each coroutine (1 MB default)
-        Interface.Stack = 1024 * 1024;
         // Frame rate lock, zero means no lock
         Interface.Framerate.Limit = 0.0f;
         // Frame rate that must be maintained for fixed step update
