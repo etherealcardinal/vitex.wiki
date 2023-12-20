@@ -43,18 +43,19 @@ int main()
     Schedule* Queue = Schedule::Get();
     Queue->Start(Policy);
 
-    // Start coasync task, it can be started
-    // only when we have a working scheduler,
-    // here we use Coasync<T> that returns Promise<T>,
-    // for C++ older than 20 lambda will be executed
-    // inside fiber based thread, otherwise it will
-    // be executed as C++20 coroutine
+    // Why is this Coasync<T> wrapping required? For C++17 or older
+    // it will guarantee execution inside a fiber, for
+    // C++20 or newer it will preserve lifetime of captured
+    // and local variables - otherwise they will be destroyed
+    // after first suspension (!). Also you must explicitly
+    // specify return type of callback otherwise it will not
+    // be cross standard compatible.
     auto Future = Coasync<uint64_t>([Debug]() -> Promise<uint64_t>
     {
-        // For C++20 and higher:
+        // For C++20 and newer:
         // Coawait = co_await
         // Coreturn = co_return
-        // For C++17 and below:
+        // For C++17 and older:
         // Coawait = function<>
         // Coreturn = return
 
