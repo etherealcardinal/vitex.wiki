@@ -45,6 +45,26 @@ public:
         // automatically, just destroy your stuff
         VI_INFO("[MyApp] deinitialization");
     }
+    Promise<void> Startup() override
+    {
+        // This method will be called after Initialize(),
+        // it is optional and is required in case if you
+        // want to initialize something using coroutine
+        // or other non-blocking method and for it to
+        // finish before starting main program loop
+        VI_INFO("[MyApp] loading some async stuff...");
+        return Promise<void>::Null(); // For Promise<void> will return without waiting or allocations, use Promise<T>(T&&) for other types
+    }
+    Promise<void> Shutdown() override
+    {
+        // This method will be called before destructor,
+        // it is required if you need to gracefully shutdown
+        // specific scheduler based stuff, also here you will
+        // still be able to call use any async call since
+        // scheduler will still be active
+        VI_INFO("[MyApp] async deinitialization");
+        return Promise<void>::Null();
+    }
     void Initialize() override
     {
         // Internal state should be ready at this stage,
