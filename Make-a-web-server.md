@@ -138,9 +138,10 @@ public:
 
         VI_INFO("[myapp] listening for http://127.0.0.1:8080");
     }
-    void CloseEvent() override // Called before destructor, when scheduler is still active
+    Promise<void> Shutdown() override // Called before destructor, when scheduler is still active
     {
         VI_CLEAR(Server); // Release server here otherwise we could get stuck because scheduler won't be active
+        return Promise<void>::Null(); // Will not allocate, do not use when T is not <void>
     }
 };
 
