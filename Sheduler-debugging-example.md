@@ -78,7 +78,7 @@ public:
                     }
 
                     uint32_t Width = 0;
-                    Output->GetSize(&Width, nullptr); // Get console width
+                    Output->Size(&Width, nullptr); // Get console width
                     Output->SetCursor(0, 0); // Set console cursor to start
 
                     for (auto& Next : Threads)
