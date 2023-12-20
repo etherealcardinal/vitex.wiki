@@ -49,7 +49,12 @@ int main()
     // and local variables - otherwise they will be destroyed
     // after first suspension (!). Also you must explicitly
     // specify return type of callback otherwise it will not
-    // be cross standard compatible.
+    // be cross standard compatible. As you see if you wrap
+    // top level of the execution context into Coasync<T>, other
+    // functions such as SetTimeout will not require wrapping,
+    // however if you do call Coasync<T> inside another Coasync<T>
+    // then latest call will be executed in place if context switch
+    // was not required by second argument of the function.
     auto Future = Coasync<uint64_t>([Debug]() -> Promise<uint64_t>
     {
         // For C++20 and newer:
