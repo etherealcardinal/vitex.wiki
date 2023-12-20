@@ -73,12 +73,12 @@ int main()
     */
     {
         /* Create a local allocator with 1024 bytes of preallocated storage */
-        ArenaAllocator Allocator(1024);
+        Allocators::LinearAllocator Allocator(1024);
 
         size_t Iterations = 0;
         while (Iterations++ < 16)
         {
-            UAlloc<ArenaAllocator> Unique(Allocator); // Bind local allocator to current scope
+            UAlloc<Allocators::LinearAllocator> Unique(Allocator); // Bind local allocator to current scope
             /* We can allocate more memory than allocator has, it will restructure internal buffers accordingly */
             char* Buffer = VI_MALLOC(char, sizeof(char) * 1024 * 16);
             VI_FREE(Buffer);
