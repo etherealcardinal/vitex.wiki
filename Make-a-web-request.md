@@ -34,13 +34,13 @@ int main()
         Schedule* Queue = Schedule::Get();
         Queue->Start(Policy);
 
-        /*
-            // This is an optional socket caching singleton,
-            // if timeout is non zero then socket connections will
-            // be cached and reused by other clients of same server.
-            Uplinks* Cache = Uplinks::Get();
-            Cache->SetTimeout(10000); // 10s cache timeout
-        */
+        // This is an optional socket caching singleton
+        // that allows keep-alive behavior to actually
+        // work like intended otherwise socket connections
+        // will be closed after destruction or close
+        // request. Just instantiate uplinks singleton and
+        // it will start working automatically.
+        /* Uplinks* Cache = Uplinks::Get(); */
 
         // Create a client with 5000 ms read/write timeout
         HTTP::Client* Client = new HTTP::Client(5000);
