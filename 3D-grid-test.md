@@ -10,15 +10,15 @@ Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be sho
 
 This program will show how to create a grid test game scene:
 ```cpp
-#include <mavi/mavi.h>
-#include <mavi/core/engine.h>
-#include <mavi/engine/components.h>
-#include <mavi/engine/renderers.h>
+#include <vitex/vitex.h>
+#include <vitex/core/engine.h>
+#include <vitex/engine/components.h>
+#include <vitex/engine/renderers.h>
 
-using namespace Mavi::Core;
-using namespace Mavi::Compute;
-using namespace Mavi::Engine;
-using namespace Mavi::Graphics;
+using namespace Vitex::Core;
+using namespace Vitex::Compute;
+using namespace Vitex::Engine;
+using namespace Vitex::Graphics;
 
 class MyGame : public Application
 {
@@ -121,7 +121,7 @@ int main()
     Init.Activity.Maximized = true;
     Init.Environment = "content";
 
-    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
+    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init);
     return ExitCode;
 }
