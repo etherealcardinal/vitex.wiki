@@ -1,28 +1,28 @@
 # Tutorials
 
 ### Core
-+ [Quickstart](https://github.com/romanpunia/mavi/wiki/Quickstart)
-+ [Coroutines](https://github.com/romanpunia/mavi/wiki/Coroutines)
-+ [Promises](https://github.com/romanpunia/mavi/wiki/Async-and-await)
-+ [Generators](https://github.com/romanpunia/mavi/wiki/Generators)
-+ [Expectations](https://github.com/romanpunia/mavi/wiki/Expectations)
-+ [Sheduler](https://github.com/romanpunia/mavi/wiki/Sheduler-debugging-example)
-+ [Allocators](https://github.com/romanpunia/mavi/wiki/Memory-allocators)
++ [Quickstart](https://github.com/romanpunia/vitex/wiki/Quickstart)
++ [Coroutines](https://github.com/romanpunia/vitex/wiki/Coroutines)
++ [Promises](https://github.com/romanpunia/vitex/wiki/Async-and-await)
++ [Generators](https://github.com/romanpunia/vitex/wiki/Generators)
++ [Expectations](https://github.com/romanpunia/vitex/wiki/Expectations)
++ [Sheduler](https://github.com/romanpunia/vitex/wiki/Sheduler-debugging-example)
++ [Allocators](https://github.com/romanpunia/vitex/wiki/Memory-allocators)
 
 ### Network
-+ [HTTP Server](https://github.com/romanpunia/mavi/wiki/Make-a-web-server)
-+ [HTTP Client](https://github.com/romanpunia/mavi/wiki/Make-a-web-request)
-+ [HTTP Web Sockets](https://github.com/romanpunia/mavi/wiki/Make-a-web-socket-connection)
++ [HTTP Server](https://github.com/romanpunia/vitex/wiki/Make-a-web-server)
++ [HTTP Client](https://github.com/romanpunia/vitex/wiki/Make-a-web-request)
++ [HTTP Web Sockets](https://github.com/romanpunia/vitex/wiki/Make-a-web-socket-connection)
 
 ### Engine
-+ [Window](https://github.com/romanpunia/mavi/wiki/Create-a-window)
-+ [Quads](https://github.com/romanpunia/mavi/wiki/First-quad)
-+ [Scene](https://github.com/romanpunia/mavi/wiki/Game-scene)
-+ [3D Grid](https://github.com/romanpunia/mavi/wiki/3D-grid-test)
-+ [GUI](https://github.com/romanpunia/mavi/wiki/GUI-usage-example)
++ [Window](https://github.com/romanpunia/vitex/wiki/Create-a-window)
++ [Quads](https://github.com/romanpunia/vitex/wiki/First-quad)
++ [Scene](https://github.com/romanpunia/vitex/wiki/Game-scene)
++ [3D Grid](https://github.com/romanpunia/vitex/wiki/3D-grid-test)
++ [GUI](https://github.com/romanpunia/vitex/wiki/GUI-usage-example)
 
 # Debug vs. Release
-Debug and Release builds for Mavi are pretty different in terms of runtime CPU/RAM overhead. If we leave compiler optimization out of scope, then the code that is sent to compiler may differ a lot, most of the code is covered in assertion statements, debug/trace logging, timers, some of internal structures are completely different for different builds. That is to make debug build as informative as possible in terms of bug tracking.
+Debug and Release builds are pretty different in terms of runtime CPU/RAM overhead. If we leave compiler optimization out of scope, then the code that is sent to compiler may differ a lot, most of the code is covered in assertion statements, debug/trace logging, timers, some of internal structures are completely different for different builds. That is to make debug build as informative as possible in terms of bug tracking.
 
 ## Debug build
 Assertion statements. They are everywhere, if any of them fail then execution will be stopped by SIGTRAP, error log will be printed out and it will contain: file, line, function, stacktrace and statement. Assertions are hard contract rules that must be met otherwise there is no meaning in contract execution. This system helps a lot when debugging. _VI_ASSERT()_ and _VI_ASSERT_V()_ are highly recommended for use pretty much everywhere.
@@ -33,7 +33,7 @@ Asynchronous watchers. These are used for deferred tasks, for example HTTP reque
 
 Memory tracking. Every possible to reach bit of heap allocation will be tracked in debug build, if something was not released at the end of program, it will be logged with appropriate source of origin. However it does not mean full stacktrace, this could be too wasteful for debug build. Instead it is used as a guide for higher level memory analysis tool.
 
-Intensive logging. Mavi supports debug/trace logs, they are called this way because they should not be used in release mode (at least for fully tested app). Debug logs low level logs that prints what essentially happens under the hood, tracing logs are used for deepest analysis, they log every IO operation on atomic level, such as file read/write, crypto operations, etc.
+Intensive logging. Framework supports debug/trace logs, they are called this way because they should not be used in release mode (at least for fully tested app). Debug logs low level logs that prints what essentially happens under the hood, tracing logs are used for deepest analysis, they log every IO operation on atomic level, such as file read/write, crypto operations, etc.
 
 ## Release build
 Pretty much all of that functionally gets deleted. You still can use debug/trace logs but that's all. Some objects will use less memory, less CPU and RAM will be used for the same job.
