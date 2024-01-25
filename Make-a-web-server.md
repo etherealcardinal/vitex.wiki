@@ -6,15 +6,15 @@
 
 Following program shows how to create a simple HTTP server that can for example process API requests.
 ```cpp
-#include <mavi/mavi.h>
-#include <mavi/core/engine.h> // Will add engine module (application top-level functions)
-#include <mavi/core/network.h> // Will add network module (raw protocol socket functions)
-#include <mavi/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
+#include <vitex/vitex.h>
+#include <vitex/core/engine.h> // Will add engine module (application top-level functions)
+#include <vitex/core/network.h> // Will add network module (raw protocol socket functions)
+#include <vitex/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
 #include <csignal>
 
-using namespace Mavi::Core;
-using namespace Mavi::Engine;
-using namespace Mavi::Network;
+using namespace Vitex::Core;
+using namespace Vitex::Engine;
+using namespace Vitex::Network;
 
 class MyApp : public Application
 {
@@ -151,7 +151,7 @@ int main()
     Interface.Usage = (size_t)ApplicationSet::NetworkSet;
     Interface.Daemon = true; // Daemon is just mode where Dispatch() or Publish() are not used at all so we reduce CPU load by ignoring them
 
-    Mavi::Runtime Scope;
+    Vitex::Runtime Scope;
     return Application::StartApp<MyApp>(&Interface);
 }
 ```
