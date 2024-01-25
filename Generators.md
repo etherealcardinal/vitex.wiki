@@ -8,13 +8,13 @@ This program shows how to use C++20-like generators:
 
 ```cpp
 
-#include <mavi/mavi.h>
+#include <vitex/vitex.h>
 #include <iostream>
 
-using namespace Mavi::Core;
+using namespace Vitex::Core;
 
 /*
-    This is basically a C++20 example code rewritten for Mavi generators
+    This is basically a C++20 example code rewritten for Vitex generators
     https://en.cppreference.com/w/cpp/language/coroutines#co_yield
 */
 Generator<uint64_t> FibonacciSequence(uint8_t Size)
@@ -52,7 +52,7 @@ Generator<uint64_t> FibonacciSequence(uint8_t Size)
 
 int main()
 {
-    Mavi::Runtime Scope;
+    Vitex::Runtime Scope;
     Console* Debug = Console::Get();
     Debug->Show();
 
