@@ -11,15 +11,15 @@ Scene will have a textured non-movable floor, textured cube with physics that wi
 
 This program will show how to create a simple game scene:
 ```cpp
-#include <mavi/mavi.h>
-#include <mavi/engine/components.h> // Will add components module (built-in components)
-#include <mavi/engine/renderers.h> // Will add renderers module (built-in renderers)
+#include <vitex/vitex.h>
+#include <vitex/engine/components.h> // Will add components module (built-in components)
+#include <vitex/engine/renderers.h> // Will add renderers module (built-in renderers)
 
-using namespace Mavi::Core;
-using namespace Mavi::Compute;
-using namespace Mavi::Engine;
-using namespace Mavi::Graphics;
-using namespace Mavi::Scripting;
+using namespace Vitex::Core;
+using namespace Vitex::Compute;
+using namespace Vitex::Engine;
+using namespace Vitex::Graphics;
+using namespace Vitex::Scripting;
 
 class MyGame : public Application
 {
@@ -45,13 +45,13 @@ public:
         Promise<Texture2D*> Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
         /*
             Try to load a model object from ./content/cube.obj,
-            Mavi likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
+            Vitex likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
             but if it cannot recognize it like in this case it will use Assimp to
             convert from provided format to internal on the fly. If you want to speedup
             loading times then you must convert external format to internal using
-            Mavi::Engine::Processors::Model::Import(...) to get a Schema* then you
+            Vitex::Engine::Processors::Model::Import(...) to get a Schema* then you
             could save it to some file using content manager (compatible with skinned models),
-            to load animation data for skinned models you must call Mavi::Engine::Processors::SkinAnimation::Import(...),
+            to load animation data for skinned models you must call Vitex::Engine::Processors::SkinAnimation::Import(...),
             save it then like you saved the mesh.
         */
         Model* Cube = Content->Load<Model>("cube.obj");
@@ -241,7 +241,7 @@ int main()
     Init.Activity.Title = "Demo";
     Init.Environment = "content"; // Directory to load content from
 
-    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
+    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init); // Easier way to start an app (will create and destroy), also returns exit code that can be used
     return ExitCode;
 }
