@@ -7,13 +7,13 @@ None
 This program shows how to make a coroutine (fibers only) based app:
 
 ```cpp
-#include <mavi/mavi.h>
+#include <vitex/vitex.h>
 
-using namespace Mavi::Core;
+using namespace Vitex::Core;
 
 int main()
 {
-    Mavi::Runtime Scope;
+    Vitex::Runtime Scope;
     // Show the Console
     Console* Debug = Console::Get();
     Debug->Show();
