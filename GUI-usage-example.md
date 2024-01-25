@@ -11,14 +11,14 @@ Embedded GUI library allows HTML and CSS usage, as well as MVC bindings, also th
 
 This program will show how to create a simple GUI:
 ```cpp
-#include <mavi/mavi.h>
-#include <mavi/core/engine.h>
-#include <mavi/engine/renderers.h>
+#include <vitex/vitex.h>
+#include <vitex/core/engine.h>
+#include <vitex/engine/renderers.h>
 
-using namespace Mavi::Core;
-using namespace Mavi::Compute;
-using namespace Mavi::Engine;
-using namespace Mavi::Graphics;
+using namespace Vitex::Core;
+using namespace Vitex::Compute;
+using namespace Vitex::Engine;
+using namespace Vitex::Graphics;
 
 class MyGame : public Application
 {
@@ -131,7 +131,7 @@ int main()
     Init.Activity.Maximized = true;
     Init.Activity.Title = "Demo";
 
-    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
+    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
     int ExitCode = Application::StartApp<MyGame>(&Init);
     return ExitCode;
 }
