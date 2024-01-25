@@ -7,13 +7,13 @@ None
 This program shows how to use expectations API:
 
 ```cpp
-#include <mavi/mavi.h>
+#include <vitex/vitex.h>
 
-using namespace Mavi::Core;
+using namespace Vitex::Core;
 
 int main()
 {
-    Mavi::Runtime Scope;
+    Vitex::Runtime Scope;
     {
         auto Num1 = FromString<int32_t>("1"); // Returns IO expects<>
         if (Num1)
