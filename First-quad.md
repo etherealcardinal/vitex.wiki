@@ -8,13 +8,13 @@
 
 This program will show how to create a simple quad using immediate mode rendering:
 ```cpp
-#include <mavi/mavi.h>
-#include <mavi/core/engine.h>
+#include <vitex/vitex.h>
+#include <vitex/core/engine.h>
 
-using namespace Mavi::Core;
-using namespace Mavi::Compute;
-using namespace Mavi::Engine;
-using namespace Mavi::Graphics;
+using namespace Vitex::Core;
+using namespace Vitex::Compute;
+using namespace Vitex::Engine;
+using namespace Vitex::Graphics;
 
 // Application basis
 class MyApp : public Application
@@ -125,7 +125,7 @@ public:
 int main()
 {
     // Init
-    Mavi::Runtime Scope((uint32_t)Mavi::Preset::Game);
+    Vitex::Runtime Scope((uint32_t)Vitex::Preset::Game);
     {
         Application::Desc Init;
         // Disable VSync to see how it goes
