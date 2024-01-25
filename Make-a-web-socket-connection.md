@@ -8,16 +8,16 @@ You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) webs
 
 Following program shows how to make HTTP upgrade request for websocket and lifetime management using non-blocking sockets:
 ```cpp
-#include <mavi/mavi.h>
-#include <mavi/core/network.h>
-#include <mavi/network/http.h>
+#include <vitex/vitex.h>
+#include <vitex/core/network.h>
+#include <vitex/network/http.h>
 
-using namespace Mavi::Core;
-using namespace Mavi::Network;
+using namespace Vitex::Core;
+using namespace Vitex::Network;
 
 int main()
 {
-    Mavi::Runtime Scope;
+    Vitex::Runtime Scope;
     {
         // Basically, same stuff we did in HTTP request example
         Console* Debug = Console::Get();
