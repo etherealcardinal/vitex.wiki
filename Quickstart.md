@@ -8,16 +8,16 @@ This program shows how to make a hello world app:
 
 ```cpp
 // This header file includes only library init/deinit and core module
-#include <mavi/mavi.h>
+#include <vitex/vitex.h>
 
-using namespace Mavi::Core;
+using namespace Vitex::Core;
 
 int main()
 {
     // Library initialization, first we put a feature
     // mask or a preset that defines what features should
     // be initialized
-    Mavi::Runtime Scope;
+    Vitex::Runtime Scope;
 
     // Get or create a console singleton
     // you may just create a new Core::Console,
@@ -51,7 +51,7 @@ int main()
     // the singleton
     Debug->Release();
 
-    // Mavi supports mixed reference counting,
+    // Framework supports mixed reference counting,
     // this way you can simply release objects with
     // standard delete or you can use AddRef/Release,
     // depends on your needs, so it is okay to:
