@@ -8,11 +8,11 @@ This program shows how to make a async/await based app:
 
 ```cpp
 
-#include <mavi/mavi.h>
-#include <mavi/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
+#include <vitex/vitex.h>
+#include <vitex/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
 
-using namespace Mavi::Core;
-using namespace Mavi::Compute;
+using namespace Vitex::Core;
+using namespace Vitex::Compute;
 
 Promise<void> SetTimeout(uint64_t TimeoutMs)
 {
@@ -30,7 +30,7 @@ Promise<void> SetTimeout(uint64_t TimeoutMs)
 
 int main()
 {
-    Mavi::Runtime Scope;
+    Vitex::Runtime Scope;
     // Show the Console
     Console* Debug = Console::Get();
     Debug->Show();
