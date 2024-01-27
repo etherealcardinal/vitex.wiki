@@ -42,7 +42,7 @@ public:
     virtual ~MyGame() override = default;
     void Initialize() override
     {
-        Promise<Texture2D*> Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
+        auto Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
         /*
             Try to load a model object from ./content/cube.obj,
             Vitex likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
@@ -54,8 +54,7 @@ public:
             to load animation data for skinned models you must call Vitex::Engine::Processors::SkinAnimation::Import(...),
             save it then like you saved the mesh.
         */
-        Model* Cube = Content->Load<Model>("cube.obj");
-
+        auto Cube = Content->Load<Model>("cube.obj");
         if (!Cube)
             return Stop(1); // Exit with code 0x1 if there is no model to show
 
@@ -98,10 +97,13 @@ public:
         // Await for external image to load (can be called when application has already been destroyed, must increase ref count to ensure resource availability)
         FloorMaterial->AddRef();
         TopMaterial->AddRef();
-        Diffuse.When([FloorMaterial, TopMaterial](Texture2D*&& Diffuse)
+        Diffuse.When([FloorMaterial, TopMaterial](ExpectsContent<Texture2D*>&& Diffuse)
         {
-            FloorMaterial->SetDiffuseMap(Diffuse); // Set a diffuse texture
-            TopMaterial->SetDiffuseMap(Diffuse);
+            if (Diffuse)
+            {
+                FloorMaterial->SetDiffuseMap(*Diffuse); // Set a diffuse texture
+                TopMaterial->SetDiffuseMap(*Diffuse);
+            }
             VI_RELEASE(FloorMaterial); // Decrease ref count and may be delete them
             VI_RELEASE(TopMaterial);
             VI_RELEASE(Diffuse); // Delete the texture
@@ -115,7 +117,7 @@ public:
 
             auto* Drawable = Floor->AddComponent<Components::Model>(); // Add a model component
             Drawable->TexCoord = Vector2(50.0f, 50.0f); // Set a texture scaling to map on object properly
-            Drawable->SetDrawable(Cube); // Set a model that should be drawn
+            Drawable->SetDrawable(*Cube); // Set a model that should be drawn
             Drawable->SetMaterial(FloorMaterial); // Set floor material for each mesh of a model (if drawable is null or material is null then nothing will be drawn)
 
             auto* Body = Floor->AddComponent<Components::RigidBody>(); // Add a physics component of rigid body
@@ -129,7 +131,7 @@ public:
             Where->SetPosition(Vector3(0.0f, 10.0f, 0.0f));
 
             auto* Drawable = Top->AddComponent<Components::Model>();
-            Drawable->SetDrawable(Cube);
+            Drawable->SetDrawable(*Cube);
             Drawable->SetMaterial(TopMaterial);
             VI_RELEASE(Cube); // SetDrawable increases reference count so we must release this resource
 
