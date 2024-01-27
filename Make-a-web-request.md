@@ -100,7 +100,7 @@ int main()
             // this function can return false in case of body
             // corruption or if body is too big and needs to
             // be saved in to file
-            if (!Coawait(Client->Consume()))
+            if (!Coawait(Client->Download()))
             {
                 // For this example we assume that server responds with small enough and valid body
                 Debug->WriteLine("[err] cannot consume response body");
@@ -118,7 +118,7 @@ int main()
             // close will be called in
             // destructor but it will
             // most propably be a connection reset
-            Client->Disconnect().When([Client, Queue](ExpectsIO<void>&&)
+            Client->Disconnect().When([Client, Queue](ExpectsSystem<void>&&)
             {
                 // Destroy HTTP client
                 Client->Release();
@@ -169,7 +169,7 @@ int main()
         Options.MaxSize = 1024 * 1024; // Up to 1 mb response body will be stored in memory
 
         // Using fetch API (with all arguments), could be done using coroutines if needed
-        HTTP::Fetch("https://jsonplaceholder.typicode.com/posts/1", "GET", Options).When([Debug, Queue](ExpectsIO<HTTP::ResponseFrame>&& Response)
+        HTTP::Fetch("https://jsonplaceholder.typicode.com/posts/1", "GET", Options).When([Debug, Queue](ExpectsSystem<HTTP::ResponseFrame>&& Response)
         {
             if (!Response)
                 Debug->WriteLine("[err] cannot send request to remote server: " + Response.What());
