@@ -30,7 +30,7 @@ public:
     virtual ~MyGame() override = default;
     void Initialize() override
     {
-        Model* Cube = Content->Load<Model>("cube.obj");
+        auto Cube = Content->Load<Model>("cube.obj");
         if (!Cube)
             return Stop(1);
 
@@ -63,7 +63,7 @@ public:
                     Next->GetTransform()->SetPosition(Vector3(X, Y, Z) * Radius); // Set position based on XYZ index
 
                     auto* Drawable = Next->AddComponent<Components::Model>();
-                    Drawable->SetDrawable(Cube);
+                    Drawable->SetDrawable(*Cube);
                     Drawable->SetMaterial(Scene->GetMaterial(Math<uint64_t>::Random(0, Materials))); // Use random material
                 }
             }
