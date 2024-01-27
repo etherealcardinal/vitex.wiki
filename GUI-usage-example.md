@@ -80,6 +80,7 @@ public:
                 from { }
                 to { transform: rotateZ(360deg); }
             })); // Create a new DOM and apply this CSS on it (returns updated DOM); will add <style> tag to <head>; you can also load a CSS file which will add <link> to <head>
+
         auto HTML = UI->EvalHTML(VI_STRINGIFY(
             <div class="quad">
                 <quad></quad>
