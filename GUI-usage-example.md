@@ -80,12 +80,14 @@ public:
                 from { }
                 to { transform: rotateZ(360deg); }
             })); // Create a new DOM and apply this CSS on it (returns updated DOM); will add <style> tag to <head>; you can also load a CSS file which will add <link> to <head>
-        UI->EvalHTML(VI_STRINGIFY(
+        auto HTML = UI->EvalHTML(VI_STRINGIFY(
             <div class="quad">
                 <quad></quad>
             </div>
             <div class="metrics"></div>
-        )).Show(); // Apply this HTML to current DOM and show it (returns updated DOM); will replace <body> inner HTML with provided value
+        ));
+        if (HTML)
+            HTML->Show(); // Apply this HTML to current DOM and show it (returns updated DOM); will replace <body> inner HTML with provided value
     }
     void Dispatch(Timer* Time) override
     {
