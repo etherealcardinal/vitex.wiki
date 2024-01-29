@@ -37,8 +37,12 @@ int main()
     // period while enqueuing new tasks then
     // newly enqueued task could be executed with
     // a significant delay applied by parent task,
-    // this value represents the size of thread
-    // local queue
+    // to resolve this issue use SetThreadRecycling
+    // method to disable thread local queue while
+    // executing long running tasks, Codefer and
+    // Cotask are doing this exact thing to avoid
+    // latency on long running tasks, this value
+    // represents the size of thread local queue
     Policy.MaxRecycles = 1;
 
     // Start scheduling tasks
