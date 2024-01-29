@@ -30,7 +30,7 @@ int main()
     Schedule::Desc Policy;
     // If this value is non zero then scheduler
     // will enqueue incoming tasks in thread local
-    // queue which apply a 10x performance boost on
+    // queue which applies a 10x performance boost on
     // throughput, however this may present some
     // latencies if not used carefully: if task
     // could block the thread for extended time
