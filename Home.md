@@ -6,7 +6,7 @@
 + [Promises](https://github.com/romanpunia/vitex/wiki/Async-and-await)
 + [Generators](https://github.com/romanpunia/vitex/wiki/Generators)
 + [Expectations](https://github.com/romanpunia/vitex/wiki/Expectations)
-+ [Sheduler](https://github.com/romanpunia/vitex/wiki/Sheduler-debugging-example)
++ [Sheduler](https://github.com/romanpunia/vitex/wiki/Sheduler-example)
 + [Allocators](https://github.com/romanpunia/vitex/wiki/Memory-allocators)
 
 ### Network
