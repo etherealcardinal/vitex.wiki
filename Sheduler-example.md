@@ -7,7 +7,7 @@ The following program performs as many tasks as possible and prints how many of 
 
 ```cpp
 // This header file includes only library init/deinit and core module
-#include <mavi/mavi.h>
+#include <vitex/vitex.h>
 
 using namespace Mavi::Core;
 
