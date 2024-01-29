@@ -2,12 +2,12 @@
 
 ### Core
 + [Quickstart](https://github.com/romanpunia/vitex/wiki/Quickstart)
++ [Allocators](https://github.com/romanpunia/vitex/wiki/Memory-allocators)
++ [Sheduler](https://github.com/romanpunia/vitex/wiki/Sheduler-example)
++ [Expectations](https://github.com/romanpunia/vitex/wiki/Expectations)
 + [Coroutines](https://github.com/romanpunia/vitex/wiki/Coroutines)
 + [Promises](https://github.com/romanpunia/vitex/wiki/Async-and-await)
 + [Generators](https://github.com/romanpunia/vitex/wiki/Generators)
-+ [Expectations](https://github.com/romanpunia/vitex/wiki/Expectations)
-+ [Sheduler](https://github.com/romanpunia/vitex/wiki/Sheduler-example)
-+ [Allocators](https://github.com/romanpunia/vitex/wiki/Memory-allocators)
 
 ### Network
 + [HTTP Server](https://github.com/romanpunia/vitex/wiki/Make-a-web-server)
