@@ -79,31 +79,23 @@ int main()
             // HTTP version is 1.1 and default method is GET
             Request.URI.assign("/posts/1");
 
-            // Coawait for response frame
-            auto Future = Coawait(Client->Send(std::move(Request)));
-            if (!Future)
+            // Send request and fetch response body into memory,
+            // this function can return error in case of body
+            // corruption or if body is too big and needs to
+            // be saved in to file
+            auto Fetched = Coawait(Client->SendFetch(std::move(Request)));
+            if (!Fetched)
             {
                 // For this example we assume that server is online
-                Debug->WriteLine("[err] cannot send the request: " + Future.What());
+                Debug->WriteLine("[err] cannot send the request: " + Fetched.What());
                 CoreturnVoid;
             }
 
-            HTTP::ResponseFrame* Response = *Future;
+            HTTP::ResponseFrame* Response = Client->GetResponse();
             if (!Response->IsOK())
             {
                 // For this example we assume that server would respond with code between [200, 400)
                 Debug->fWriteLine("[err] response %i %s", (int)Response->StatusCode, std::to_string(Response->StatusCode).c_str());
-                CoreturnVoid;
-            }
-
-            // Consume response body and save it in memory,
-            // this function can return false in case of body
-            // corruption or if body is too big and needs to
-            // be saved in to file
-            if (!Coawait(Client->Download()))
-            {
-                // For this example we assume that server responds with small enough and valid body
-                Debug->WriteLine("[err] cannot consume response body");
                 CoreturnVoid;
             }
 
