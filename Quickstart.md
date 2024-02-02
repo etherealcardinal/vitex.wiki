@@ -55,7 +55,7 @@ int main()
     // Create a second progress bar element
     uint64_t SlowTask = Debug->CaptureElement();
 
-    // Create a spinner element that will always be at the end of output
+    // Create a spinner element
     uint64_t Spinner = Debug->CaptureElement();
 
     // Emulate work for some time
