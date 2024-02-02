@@ -14,9 +14,10 @@ using namespace Vitex::Core;
 
 int main()
 {
-    // Library initialization, first we put a feature
-    // mask or a preset that defines what features should
-    // be initialized
+    // Library initialization, dependency
+    // initialization can be configured using
+    // using scope mask in the constructor,
+    // default initialization preset = app mode
     Vitex::Runtime Scope;
 
     // Activate logging messages
