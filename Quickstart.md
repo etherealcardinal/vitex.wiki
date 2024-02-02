@@ -25,7 +25,7 @@ int main()
 
     // Get or create a console singleton
     // you may just create a new Core::Console,
-    // but it is recommended to use a singleton
+    // but it i recommend to use a singleton
     Console* Debug = Console::Get();
 
     // Show console, all logging messages will be colored
@@ -37,20 +37,20 @@ int main()
     // Output debug message
     VI_DEBUG("[app] test message (debugging)");
 
+    // Output info message
+    VI_INFO("[app] test message (OK)");
+
     // Output error/warning message
     VI_WARN("[app] test message (warning)");
 
     // Output error/fatal/failure message
     VI_ERR("[app] test message (error)");
 
-    // Output info message
-    VI_INFO("[app] test message (OK)");
-
     // Create a progress bar element that can be replaced with any content while maintaining old position
     uint64_t FastTask = Debug->CaptureElement();
 
     // Output some test text that is not part of logging system (won't be colored and won't call any log callbacks)
-    Debug->WriteLine("Intermediate task: hello, world!");
+    Debug->WriteLine("Inline task: hello, world!");
 
     // Create a second progress bar element
     uint64_t SlowTask = Debug->CaptureElement();
@@ -70,7 +70,7 @@ int main()
         if (FastProgress <= 100.0)
             Debug->SpinningProgressElement(FastTask, FastProgress / 100.0, 0.6);
         else
-            Debug->ReplaceElement(FastTask, "Fast side task: OK");
+            Debug->SpinningElement(FastTask, "Fast side task: awaiting slow side task");
 
         // Increase progress
         Progress += 0.75;
@@ -84,6 +84,7 @@ int main()
     }
 
     // Output successful finish status of work
+    Debug->ReplaceElement(FastTask, "Fast side task: OK");
     Debug->ReplaceElement(SlowTask, "Slow side task: OK");
     Debug->ReplaceElement(Spinner, "All done");
 
