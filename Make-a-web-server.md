@@ -72,7 +72,7 @@ int main()
             // network error, timeout, reset or other cause.
             // Note: after call to any of these functions
             // we must not use that connection afterwards.
-            return Base->Finish(200);
+            return Base->Next(200);
         });
 
         // Set logging callback, it is called when request was
