@@ -112,7 +112,7 @@ int main()
                 // Assign URI that we should use for
                 // websocket connection
                 HTTP::RequestFrame Request;
-                Request.URI.assign("/");
+                Request.Location.assign("/");
 
                 // Request upgrade, this function returns
                 // async boolean that will be resolved after
