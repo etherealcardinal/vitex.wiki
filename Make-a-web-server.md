@@ -7,41 +7,30 @@
 Following program shows how to create a simple HTTP server that can for example process API requests.
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/engine.h> // Will add engine module (application top-level functions)
-#include <vitex/core/network.h> // Will add network module (raw protocol socket functions)
 #include <vitex/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
-#include <csignal>
 
 using namespace Vitex::Core;
-using namespace Vitex::Engine;
 using namespace Vitex::Network;
 
-class MyApp : public Application
+int main()
 {
-private:
-    HTTP::Server* Server;
-
-public:
-    explicit MyApp(Desc* Conf) : Application(Conf), Server(nullptr)
+    Vitex::Runtime Scope;
     {
-        // Show console to see any
-        // outputs.
-        Console::Get()->Show();
-
-        // Capture Ctrl+C event to close
-        // the app gracefully.
-        signal(SIGINT, [](int)
+        // Bind a Ctrl+C signal listener that will stop the scheduler
+        OS::Process::SetSignalCallback(Signal::SIG_INT, [](int)
         {
-            // Clear signal to ensure
-            // not calling it again.
-            signal(SIGINT, nullptr);
+            // Cleanup signal listener
+            OS::Process::SetSignalDefault(Signal::SIG_INT);
 
-            // Stop currently active app.
-            Application::Get()->Stop();
+            // Shutdown scheduler
+            Schedule::Get()->Stop();
         });
-    }
-    void Initialize() override
-    {
+
+        // Show a console and logging output
+        Console* Debug = Console::Get();
+        ErrorHandling::SetFlag(LogOption::Active, true);
+        Debug->Show();
+
         // MapRouter is special router for HTTP server
         // it can route requests to different sites from
         // different listeners. It also contains basic
@@ -53,15 +42,8 @@ public:
         // requested by HTTP connection.
         Router->Listen("127.0.0.1", 8080);
 
-        // Sites are also bound to Host header of HTTP
-        // connection, here we specify that this site
-        // will be used if there are no other matches
-        // just like we bound listener.
-        HTTP::SiteEntry* Site = Router->Site("*");
-
-        // Every GET request will be routed to this
-        // callback.
-        Site->Get("/", [](HTTP::Connection* Base)
+        // Every GET request will be routed to this callback.
+        Router->Get("/", [](HTTP::Connection* Base)
         {
             // There are two ways to handle HTTP connections,
             // this is the easy way where we just specify output
@@ -95,12 +77,12 @@ public:
 
         // Set logging callback, it is called when request was
         // processed in any way, Base is root route: "/"
-        Site->Base->Callbacks.Access = [](HTTP::Connection* Base)
+        Router->Base->Callbacks.Access = [](HTTP::Connection* Base)
         {
-            VI_DEBUG("[myapp] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
+            VI_INFO("[http] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
                 Base->Response.StatusCode,
                 Base->Request.Method,
-                Base->Request.Where.c_str(),
+                Base->Request.Referrer.c_str(),
                 Base->Request.Query.empty() ? "" : "?",
                 Base->Request.Query.c_str(),
                 Base->RemoteAddress,
@@ -109,8 +91,8 @@ public:
             return true;
         };
 
-        // Create new HTTP server.
-        Server = new HTTP::Server();
+        // Create new HTTP server instance.
+        HTTP::Server* Server = new HTTP::Server();
 
         // Configure it using prepared router,
         // configuration might fail in some
@@ -121,37 +103,33 @@ public:
         // will be freed automatically. You
         // can't call this function when server
         // is active (not thread safe)
-        if (!Server->Configure(Router))
-        {
-            VI_ERR("[myapp] cannot prepare server");
-            return Stop();
-        }
+        Server->Configure(Router).Expect("configuration error");
 
         // Listen for connections, this function
         // does not block and can also fail for
         // some reason, mainly permissions related.
-        if (!Server->Listen())
-        {
-            VI_ERR("[myapp] cannot listen for connection");
-            return Stop();
-        }
+        Server->Listen().Expect("listener binding error");
+        VI_INFO("[http] listening for http://127.0.0.1:8080");
 
-        VI_INFO("[myapp] listening for http://127.0.0.1:8080");
+        // Initialize a default scheduling policy and
+        // bind the ping callback. This callback can
+        // be used to allow scheduler to take over
+        // the initiator thread until shutdown gets
+        // requested. If ping functions returns false
+        // then scheduler will release acquired thread
+        Schedule::Desc Policy;
+        Policy.Ping = []() { return true; };
+
+        // Start scheduling tasks (will block)
+        Schedule* Queue = Schedule::Get();
+        Queue->Start(Policy);
+
+        // When scheduler stops working
+        // http server will shutdown all
+        // remaining connections without
+        // awaiting for responses.
+        VI_RELEASE(Server);
     }
-    Promise<void> Shutdown() override // Called before destructor, when scheduler is still active
-    {
-        VI_CLEAR(Server); // Release server here otherwise we could get stuck because scheduler won't be active
-        return Promise<void>::Null(); // Will not allocate, do not use when T is not <void>
-    }
-};
-
-int main()
-{
-    Application::Desc Interface;
-    Interface.Usage = (size_t)ApplicationSet::NetworkSet;
-    Interface.Daemon = true; // Daemon is just mode where Dispatch() or Publish() are not used at all so we reduce CPU load by ignoring them
-
-    Vitex::Runtime Scope;
-    return Application::StartApp<MyApp>(&Interface);
+    return 0;
 }
 ```
