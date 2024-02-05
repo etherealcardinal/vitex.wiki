@@ -65,7 +65,7 @@ int main()
             // does not send any data, just prepares it.
             Base->Response.Content.Assign("Hello, World!");
 
-            // Finish is used to tell that we successfully
+            // Next is used to tell that we successfully
             // processed the request. Error means same but
             // request it self was not satisfied. Break
             // means we cannot finish request because of
