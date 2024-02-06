@@ -1,11 +1,10 @@
 # Requirements
-
 + **OpenSSL**
 
 # Non-blocking requests with coroutines
 
-Async request managment is not as simple as blocking. Here we have a multiplexer, it is used to process incoming sockets, if some non-blocking socket needs to read/write something and while this operation, it rejects, then it goes straight to multiplexer which uses some of polling methods like select, poll/WSAPoll, kqueue, epoll or iocp. When multiplexer receives a signal that informs about socket operation state, it notifies socket and make this operation, this goes until there are no more read/write requests from socket, if that happens Multiplexer just drops this socket. Management of async IO operations is based on callbacks, it's quite hard to make some complex logic out of it run smoothly, especially when debugging.
-Following program shows how to make HTTP requests using non-blocking sockets:
+Async request management is not as simple as blocking. Here we have a multiplexer, it is used to process incoming sockets, if some non-blocking socket needs to read/write something and while this operation, it rejects, then it goes straight to multiplexer which uses some of polling methods like select, poll, kqueue, epoll or iocp. When multiplexer receives a signal that informs about socket operation state, it notifies socket and make this operation, this goes until there are no more read/write requests from socket, if that happens then Multiplexer just drops this socket. Management of async IO operations is based on callbacks, it's quite hard to make some complex logic out of it run smoothly, especially when debugging however socket client abstraction uses promises so it's quite a lot easier to manage.
+
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/core/network.h>
@@ -135,9 +134,8 @@ int main()
 ```
 
 # Non-blocking requests with fetch API
-
 Fetch API was implemented to simplify async requests to HTTP servers, it does share some similarities with JavaScript fetch API. It does everything that was done in previous example but under the hood. It has less control but is fully async. This example does not use coroutines because there is only one async invocation so it is more wise to just use a callback.
-Following program shows how to make HTTP requests using non-blocking sockets with simplified API:
+
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/core/network.h>
@@ -186,8 +184,8 @@ int main()
 ```
 
 # Blocking streams
-
 In case if you just want to load a file from local storage, remote storage, or compressed .gz file and don't care about thread blocking then use \<OS::File\> API. Beware: WebStream is read-only.
+
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/core/network.h>
