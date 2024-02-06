@@ -2,11 +2,6 @@
 WARNING: this example is CPU intensive. The following program performs as many tasks as possible and prints how many of them were executed:
 
 ```cpp
-// This header file includes only library init/deinit and core module
-#include <vitex/vitex.h>
-
-using namespace Mavi::Core;
-
 void PrintShedulerInternals(Console* Debug, Schedule* Queue);
 void ExecuteDummyTask(uint64_t* Iterations)
 {
@@ -39,7 +34,7 @@ int main()
     // Cotask are doing this exact thing to avoid
     // latency on long running tasks, this value
     // represents the size of thread local queue
-    Policy.MaxRecycles = 1;
+    Policy.MaxRecycles = 64;
 
     // Start scheduling tasks
     Schedule* Queue = Schedule::Get();
@@ -49,6 +44,8 @@ int main()
     // for each one of them
     Vector<uint64_t> Tasks;
     Tasks.resize(Queue->GetThreads(Difficulty::Sync));
+
+    auto Time = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch());
     for (auto& Iterations : Tasks)
         Queue->SetTask(std::bind(&ExecuteDummyTask, &Iterations));
 
@@ -58,13 +55,14 @@ int main()
     // which if used carefully might get a hint
     // at a problem with execution latencies,
     // available only in debug mode
-    // PrintShedulerInternals(Debug, Queue);
+
+    // std::thread Debugger(std::bind(&PrintShedulerInternals, Debug, Queue));
 #endif
 
     // Sleep for 10 seconds and then stop scheduling
     // tasks, this will deny any incoming tasks and
     // gracefully finish already enqueued tasks
-    std::this_thread::sleep_for(std::chrono::milliseconds(10000));
+    std::this_thread::sleep_for(std::chrono::seconds(10));
     Queue->Stop();
 
     // Calculate final executions count
@@ -73,143 +71,163 @@ int main()
         Iterations += Value;
 
     // Print the results
-    Debug->fWriteLine("executed %llu tasks over %llu threads", Iterations, (uint64_t)Tasks.size());
+    auto Diff = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()) - Time;
+    Debug->fWriteLine("task executions: %" PRIu64, Iterations);
+    Debug->fWriteLine("kernel throughput: %.2f tps", 1000.0 * (double)Iterations / (double)Diff.count());
+    Debug->fWriteLine("thread throughput: %.2f tptps", (1000.0 * (double)Iterations / (double)Diff.count()) / (double)Tasks.size());
+    Debug->fWriteLine("test time: %" PRIu64 " ms", Diff.count());
     Debug->ReadChar();
+
+#ifndef NDEBUG
+    // Join the debugging thread if possible
+    
+    // if (Debugger.joinable())
+    //     Debugger.join();
+#endif
+
     return 0;
 }
 
 void PrintShedulerInternals(Console* Debug, Schedule* Queue)
 {
-    std::thread([Debug, Queue]() // Start a new detached thread (to avoid std::terminate)
+    // A simple thread update message + state
+    struct ThreadingMessage
     {
-        std::map<std::thread::id, std::pair<bool, Schedule::ThreadMessage>> Threads; // Current state
-        std::queue<Schedule::ThreadMessage> Enqueued; // Updates to current state
-        std::mutex Mutex; // Synchronization
+        std::thread::id Id = std::thread::id();
+        const char* Type = "UNKNOWN";
+        const char* State = "UNKNOWN";
+        uint64_t Element = 0;
+        size_t NewTasks = 0;
+        size_t TotalTasks = 0;
+        size_t Updates = 0;
+        bool Busy = false;
+    };
 
-        Console* Debug = Console::Get();
-        Queue->SetDebugCallback([&Enqueued, &Mutex](const Schedule::ThreadMessage& Data)
+    // Current state
+    std::map<std::thread::id, ThreadingMessage> Threads;
+    // Pending updates to current state
+    std::queue<ThreadingMessage> Incoming;
+    // Applicable updates to current state
+    std::queue<ThreadingMessage> Outgoing;
+    // Synchronization
+    std::mutex Mutex;
+
+    Queue->SetDebugCallback([Queue, &Incoming, &Mutex](const Schedule::ThreadMessage& Data)
+    {
+        // Ignore destroyed threads
+        if (!Queue->IsActive())
+            return;
+
+        // Build the message
+        ThreadingMessage Message;
+        Message.Id = Data.Thread->Id;
+        Message.NewTasks = Data.Tasks;
+
+        // Get thread name from type
+        switch (Data.Thread->Type)
         {
-            std::unique_lock<std::mutex> Unique(Mutex);
-            Enqueued.push(Data); // Add update to queue (thread-safe)
-        });
-
-        while (Queue->IsActive()) // Will be active when sheduler is active
-        {
-            std::queue<Schedule::ThreadMessage> Pending; // Swap queues to unlock the mutex as fast as possible
-            {
-                std::unique_lock<std::mutex> Unique(Mutex);
-                Pending.swap(Enqueued);
-            }
-
-            if (Pending.empty()) // Sleep for 10 ms if there are no updates
-            {
-                std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                continue;
-            }
-
-            while (!Pending.empty()) // Apply all updates to current state
-            {
-                auto& Data = Pending.front();
-                if (Data.Thread != nullptr)
-                {
-                    auto& Thread = Threads[Data.Thread->Id];
-                    Thread.second.State = Data.State;
-                    Thread.second.Thread = Data.Thread;
-                    Thread.second.Tasks += Data.Tasks; // Append tasks count
-                    if (Data.Tasks > 0) // Set as updated if this thread has processed some tasks
-                        Thread.first = true;
-                }
-                Pending.pop();
-            }
-
-            uint32_t Width = 0;
-            Debug->Size(&Width, nullptr); // Get console width
-            Debug->SetCursor(0, 0); // Set console cursor to start
-
-            for (auto& Next : Threads)
-            {
-                const char* Type;
-                switch (Next.second.second.Thread->Type) // Get thread name from type
-                {
-                    case Difficulty::Async:
-                        Type = "ASYNC";
-                        break;
-                    case Difficulty::Sync:
-                        Type = "SYNC";
-                        break;
-                    case Difficulty::Timeout:
-                        Type = "TIMEOUT";
-                        break;
-                    default:
-                        Type = "UNKNOWN";
-                        break;
-                }
-
-                const char* State;
-                switch (Next.second.second.State) // Get thread status and paint text with color dependant on the state
-                {
-                    case Schedule::ThreadTask::Spawn:
-                        State = "SPAWN";
-                        Debug->ColorBegin(StdColor::Gray);
-                        break;
-                    case Schedule::ThreadTask::EnqueueTimer:
-                        State = "ENQUEUE (TIMER)";
-                        Debug->ColorBegin(StdColor::Magenta);
-                        break;
-                    case Schedule::ThreadTask::EnqueueCoroutine:
-                        State = "ENQUEUE (COROUTINE)";
-                        Debug->ColorBegin(StdColor::Magenta);
-                        break;
-                    case Schedule::ThreadTask::EnqueueTask:
-                        State = "ENQUEUE (TASK)";
-                        Debug->ColorBegin(StdColor::Magenta);
-                        break;
-                    case Schedule::ThreadTask::ConsumeCoroutine:
-                        State = "CONSUME (COROUTINE)";
-                        Debug->ColorBegin(StdColor::DarkBlue);
-                        break;
-                    case Schedule::ThreadTask::ProcessTimer:
-                        State = "PROCESS (TIMER)";
-                        Debug->ColorBegin(StdColor::Green);
-                        break;
-                    case Schedule::ThreadTask::ProcessCoroutine:
-                        State = "PROCESS (COROUTINE)";
-                        Debug->ColorBegin(StdColor::Green);
-                        break;
-                    case Schedule::ThreadTask::ProcessTask:
-                        State = "PROCESS (TASK)";
-                        Debug->ColorBegin(StdColor::Green);
-                        break;
-                    case Schedule::ThreadTask::Awake:
-                        State = "AWAKE";
-                        Debug->ColorBegin(StdColor::Red);
-                        break;
-                    case Schedule::ThreadTask::Sleep:
-                        State = Next.second.first ? "PROCESS" : "SLEEP";
-                        Debug->ColorBegin(Next.second.first ? StdColor::Green : StdColor::Gray); // If has changed and went to sleep then paint green
-                        break;
-                    case Schedule::ThreadTask::Despawn:
-                        State = "DESPAWN";
-                        Debug->ColorBegin(StdColor::Gray);
-                        break;
-                    default:
-                        State = "UNKNOWN";
-                        Debug->ColorBegin(StdColor::Gray);
-                        break;
-                }
-
-                String Line = Stringify::Text("THREAD [%s] %s -> %llu", Type, State, (uint64_t)Next.second.second.Tasks); // Make a line thread N
-                while (Line.size() < Width - 1) // Depending on width of console add padding to replace old characters
-                    Line.push_back(' ');
-
-                Next.second.first = false; // Set thread as unchanged
-                Debug->WriteLine(Line); // Write output
-                Debug->ColorEnd(); // Stop text painting
-            }
-
-            Debug->FlushWrite(); // Flush writing
+            case Difficulty::Async:
+                Message.Type = "async";
+                break;
+            case Difficulty::Sync:
+                Message.Type = "sync";
+                break;
+            case Difficulty::Timeout:
+                Message.Type = "timeout";
+                break;
+            default:
+                break;
         }
-        Queue->SetDebugCallback(nullptr); // Disable debug callback
-    }).detach();
+
+        // Get thread status and paint text with color dependant on the state
+        switch (Data.State)
+        {
+            case Schedule::ThreadTask::Spawn:
+                Message.State = "spawn";
+                break;
+            case Schedule::ThreadTask::EnqueueTimer:
+            case Schedule::ThreadTask::EnqueueCoroutine:
+            case Schedule::ThreadTask::ConsumeCoroutine:
+            case Schedule::ThreadTask::EnqueueTask:
+                Message.State = "enqueue";
+                break;
+            case Schedule::ThreadTask::ProcessTimer:
+            case Schedule::ThreadTask::ProcessCoroutine:
+            case Schedule::ThreadTask::ProcessTask:
+                Message.State = "dispatch";
+                Message.Busy = true;
+                break;
+            case Schedule::ThreadTask::Awake:
+                Message.State = "wakeup";
+                break;
+            case Schedule::ThreadTask::Sleep:
+                Message.State = "sleep";
+                break;
+            case Schedule::ThreadTask::Despawn:
+                Message.State = "despawn";
+                break;
+            default:
+                break;
+        }
+
+        // Add update to queue (thread-safe)
+        std::unique_lock<std::mutex> Unique(Mutex);
+        Incoming.push(std::move(Message));
+    });
+
+    // Will be active until we suspend the scheduler
+    while (Queue->IsActive() || !Incoming.empty() || !Outgoing.empty())
+    {
+        {
+            // Swap the queues to get out of lock as fast as possible
+            std::unique_lock<std::mutex> Unique(Mutex);
+            Outgoing.swap(Incoming);
+        }
+
+        while (!Outgoing.empty())
+        {
+            // Apply all updates to current state
+            auto& Data = Outgoing.front();
+            auto& Thread = Threads[Data.Id];
+            Thread.State = Queue->IsActive() ? Data.State : "despawn";
+            Thread.Busy = Queue->IsActive() && Data.Busy;
+            Thread.NewTasks = Data.NewTasks;
+            Thread.TotalTasks += Thread.NewTasks;
+            ++Thread.Updates;
+            if (!Thread.Element)
+            {
+                Thread.Element = Debug->CaptureElement();
+                Thread.Id = Data.Id;
+                Thread.Type = Data.Type;
+            }
+            Outgoing.pop();
+        }
+
+        for (auto& Thread : Threads)
+        {
+            if (!Thread.second.Updates)
+                continue;
+
+            // Show thread latest updated state
+            String Id = OS::Process::GetThreadId(Thread.second.Id);
+            String State = Stringify::Text("%s %s %s in %" PRIu64 " steps --- %" PRIu64 " dispatches, %" PRIu64 " executions",
+                Thread.second.Type,
+                Id.c_str(),
+                Thread.second.State,
+                (uint64_t)Thread.second.Updates,
+                (uint64_t)Thread.second.NewTasks,
+                (uint64_t)Thread.second.TotalTasks);
+            if (Thread.second.Busy)
+                Debug->SpinningElement(Thread.second.Element, State);
+            else
+                Debug->ReplaceElement(Thread.second.Element, State);
+            Thread.second.Updates = 0;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
+    // Disable debug callback
+    Queue->SetDebugCallback(nullptr);
 }
 ```
