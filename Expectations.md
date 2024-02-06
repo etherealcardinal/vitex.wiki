@@ -1,9 +1,4 @@
-# Requirements
-
-None
-
 # Example
-
 This program shows how to use expectations API:
 
 ```cpp
