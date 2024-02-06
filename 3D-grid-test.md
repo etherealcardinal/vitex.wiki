@@ -1,14 +1,10 @@
 # Requirements
-
-+ **D3D11**
-+ **OpenGL**
++ **D3D11** or **OpenGL**
 + **SDL2**
 
 # Grid test
-
 Scene will have a camera and a 3D grid of colored cubes. 8,000 cubes will be shown. You can adjust amount of cubes and materials as well as spacing between cubes. By pressing \<E\> you can move all cubes in radius of 50 units towards camera's position. It may take a while to exit a program because it may need to delete large amounts of data.
 
-This program will show how to create a grid test game scene:
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/core/engine.h>
