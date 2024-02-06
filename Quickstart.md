@@ -1,10 +1,23 @@
-# Requirements
 
-None
+# About build modes
+Debug and Release builds are pretty different in terms of runtime CPU/RAM overhead. If we leave compiler optimization out of scope, then the code that is sent to compiler may differ a lot, most of the code is covered in assertion statements, debug/trace logging, timers, some of internal structures are completely different for different builds. That is to make debug build as informative as possible in terms of bug tracking.
 
-# Example
+## Debug build
+Assertion statements. They are everywhere, if any of them fail then execution will be stopped by SIGTRAP, error log will be printed out and it will contain: file, line, function, stacktrace and statement. Assertions are hard contract rules that must be met otherwise there is no meaning in contract execution. This system helps a lot when debugging. _VI_ASSERT()_ is highly recommended for use pretty much everywhere.
 
-This program shows how to make a console based application with dynamic elements:
+Performance timers. Submillisecond performance matters for game engine or CPU intensive apps, this way we can measure hot paths and see where the stutter is without any other tool. Timers will warn you whenever the execution time of a scope has exceeded it's constraints by printing out to the console timer-based stacktrace. Timers are used on all IO functions and potentially CPU intensive functions. Use _VI_MEASURE()_.
+
+Asynchronous watchers. These are used for deferred tasks, for example HTTP request could be sent but the result was never used, memory could be leaked. Transaction to database could be sent from one thread and response could be received from the other thread but time it took could be way more that it should have taken. Watchers are assigned to every promise and socket. Use _VI_WATCH()_ and _VI_WATCH_AT()_.
+
+Memory tracking. Every possible to reach bit of heap allocation will be tracked in debug build, if something was not released at the end of program, it will be logged with appropriate source of origin. However it does not mean full stacktrace, this could be too wasteful even  for debug build. Instead it is used as an indication for higher level memory analysis tool.
+
+Intensive logging. Framework supports debug/trace logs, they are called this way because they should not be used in release mode (at least for fully tested app). Debug logs are low level reports of what essentially happens under the hood, tracing logs are used for deepest analysis, they log every IO operation such as file read/write, crypto operations, etc.
+
+## Release build
+Pretty much all of that functionally gets removed. You can however still use debug and trace logs. Some structures will use less memory, less CPU and significantly less memory will be used overall.
+
+# Quickstart
+This example shows a simple console application with different message types.
 
 ```cpp
 // This header file includes only library init/deinit and core module
