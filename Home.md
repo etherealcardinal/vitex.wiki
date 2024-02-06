@@ -16,7 +16,7 @@
 
 ### Engine
 + [Window](https://github.com/romanpunia/vitex/wiki/Create-a-window)
-+ [Quads](https://github.com/romanpunia/vitex/wiki/First-quad)
++ [Quads](https://github.com/romanpunia/vitex/wiki/Quads)
 + [Scene](https://github.com/romanpunia/vitex/wiki/Game-scene)
 + [3D Grid](https://github.com/romanpunia/vitex/wiki/3D-grid-test)
 + [GUI](https://github.com/romanpunia/vitex/wiki/GUI-usage-example)
