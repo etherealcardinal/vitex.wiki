@@ -1,15 +1,11 @@
 # Requirements
-
-+ **D3D11**
-+ **OpenGL**
-+ **OpenSSL**
++ **D3D11** or **OpenGL**
 + **SDL2**
++ **OpenSSL**
 
 # A simple game scene
-
 Scene will have a textured non-movable floor, textured cube with physics that will fall on top of the floor, sun light with shadows and sky dome. By pressing \<E\> you can clone the original movable cube at camera's position and apply velocity on it, by pressing \<Q\> you can switch between zero gravity and normal gravity. Camera will have only two renderers: model renderer and light renderer. Application itself will be multithreaded, beware of that.
 
-This program will show how to create a simple game scene:
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/engine/components.h> // Will add components module (built-in components)
