@@ -1,9 +1,4 @@
-# Requirements
-
-None
-
-# Example
-
+# Generators
 This program shows how to use C++20-like generators:
 
 ```cpp
