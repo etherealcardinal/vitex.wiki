@@ -1,8 +1,5 @@
-# Options
-You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) websocket echo server or any other to test the program.
-
 # Websocket example
-Following program shows how to make HTTP upgrade request for websocket and lifetime management using non-blocking sockets:
+You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) websocket echo server or any other to test the program. Following program shows how to make HTTP upgrade request for websocket and lifetime management using non-blocking sockets:
 
 ```cpp
 #include <vitex/vitex.h>
