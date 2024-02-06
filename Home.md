@@ -39,4 +39,4 @@ Intensive logging. Framework supports debug/trace logs, they are called this way
 Pretty much all of that functionally gets removed. You can however still use debug and trace logs. Some structures will use less memory, less CPU and significantly less memory will be used overall.
 
 # Related
-There is also a [Sandbox app](https://github.com/romanpunia/sandbox) for this engine, it's a bit awkward but it does what it should. Also you can try out [Lynx web server](https://github.com/romanpunia/lynx) to see how to **setup a very simple project**. And there is also an [ASX](https://github.com/romanpunia/sandbox), a special low level runtime for AngelScript that uses this framework.
+There is a basic [Sandbox](https://github.com/romanpunia/sandbox) for this engine, it's a bit awkward but it does what it should. Also you can try out the [Web Server](https://github.com/romanpunia/lynx) which shows how to **setup a very simple project**. And there is also an [ASX](https://github.com/romanpunia/asx), a special low level runtime for AngelScript that uses this framework.
