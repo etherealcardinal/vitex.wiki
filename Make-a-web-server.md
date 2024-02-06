@@ -51,11 +51,12 @@ int main()
             // will be done automatically. Another way to do it
             // is to use connection's Stream field that can
             // send and receive data. This way you can manually
-            // operate with network. Anyway you must call any
-            // finish function on connection when you are done
-            // but when you wrote response manually to stream just
-            // don't specify status code so Finish function
-            // won't send anything.
+            // operate with network. Function named Next will finish
+            // processing this request and will go to the next one.
+            // Connection also includes functions that may be used
+            // for receiving the body and sending response in chunks
+            // either by using chunked encoding or by streaming known
+            // body size.
 
             // Set content type to text/plain, default is binary stream,
             // this functions does not send any data.
@@ -65,12 +66,12 @@ int main()
             // does not send any data, just prepares it.
             Base->Response.Content.Assign("Hello, World!");
 
-            // Next is used to tell that we successfully
-            // processed the request. Error means same but
-            // request it self was not satisfied. Break
-            // means we cannot finish request because of
+            // Next is used to tell that we have successfully
+            // processed the request. Abort means the same but
+            // request it self was not satisfied or it can
+            // mean that we cannot finish request because of
             // network error, timeout, reset or other cause.
-            // Note: after call to any of these functions
+            // NOTE: after call to any of these functions
             // we must not use that connection afterwards.
             return Base->Next(200);
         });
