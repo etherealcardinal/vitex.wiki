@@ -1,10 +1,6 @@
-# Requirements
-
-+ **OpenSSL**
-
 # Non-blocking HTTP server that responds with "Hello, World!"
-
 Following program shows how to create a simple HTTP server that can process API requests.
+
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
