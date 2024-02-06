@@ -1,15 +1,11 @@
 # Requirements
-
-+ **D3D11**
-+ **OpenGL**
++ **D3D11** or **OpenGL**
 + **OpenSSL**
 + **SDL2**
 
 # GUI example
-
 Embedded GUI library allows HTML and CSS usage, as well as MVC bindings, also there is support for AngelScript scripts. This example is pretty basic, here we are loading font, then injecting some CSS to \<head\>, then injecting some HTML to \<body\>. Twice a second we update FPS and frame time metrics.
 
-This program will show how to create a simple GUI:
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/core/engine.h>
