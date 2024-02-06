@@ -1,12 +1,10 @@
 # Requirements
-
-+ **D3D11**
-+ **OpenGL**
++ **D3D11** or **OpenGL**
 + **SDL2**
 
-# Let's make first quad!
-
+# Immediate rendering
 This program will show how to create a simple quad using immediate mode rendering:
+
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/core/engine.h>
