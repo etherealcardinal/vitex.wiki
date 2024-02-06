@@ -4,7 +4,7 @@
 
 # Non-blocking HTTP server that responds with "Hello, World!"
 
-Following program shows how to create a simple HTTP server that can for example process API requests.
+Following program shows how to create a simple HTTP server that can process API requests.
 ```cpp
 #include <vitex/vitex.h>
 #include <vitex/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
@@ -31,10 +31,10 @@ int main()
         ErrorHandling::SetFlag(LogOption::Active, true);
         Debug->Show();
 
-        // MapRouter is special router for HTTP server
-        // it can route requests to different sites from
-        // different listeners. It also contains basic
-        // connection configurations including SSL data.
+        // MapRouter is a special router for HTTP server
+        // it can route requests from different listeners.
+        // It also contains basic connection configurations
+        // including SSL data.
         HTTP::MapRouter* Router = new HTTP::MapRouter();
 
         // Listen to http://127.0.0.1:8080 from all hosts (*),
