@@ -1,7 +1,3 @@
-# Requirements
-
-None
-
 # Memory allocators
 Vitex supports custom allocators that mimic interface of malloc/free (note: realloc is not supported), it's main purpose is either to increase performance, reduce memory usage or increase amount of information about memory usage. Almost all heap allocations are going through Vitex's custom allocator including standard library containers. Standard allocator can be replaced or left as is if convenience is important, because standard containers could be used with custom allocators they are redefined so that transition between different allocators are usually just a matter of an additional compiler definition.
 
@@ -18,7 +14,6 @@ Vitex also has 1 built-in local allocator:
 * **Arena allocator**: thread local (inc. memory), very low memory overhead, fastest overall, low fragmentation.
 
 # Example
-
 This program shows how to use memory allocators:
 
 ```cpp
@@ -41,12 +36,8 @@ int main()
         VI_DELETE(basic_string, Buffer2);
 
         /* Reference allocations */
-        FileStream* Stream1 = new FileStream();
-        FileStream* Stream2 = new FileStream();
-        FileStream* Stream3 = new FileStream();
-        VI_RELEASE(Stream1); // Check if not null and then release if no references are left
-        Stream2->Release(); // Release if no references are left
-        delete Stream3; // Release always even if someone uses it
+        FileStream* Stream = new FileStream();
+        Stream->Release(); // Release if no references are left
 
         /*
             Standard allocator replacement:
@@ -54,7 +45,7 @@ int main()
             if VI_ALLOCATOR is enabled then everything that this container
             will allocate would go through VI_MALLOC/VI_FREE
         */
-        Vector<char> Data1; // This COULD be an alias to std::vector
+        Vector<char> Data1; // This could be an alias to std::vector
         Data1.reserve(64);
     }
 
@@ -90,6 +81,34 @@ int main()
         }
             
         // Allocator will free internal buffers here
+    }
+
+    /*
+        References
+
+        Most of the classes inherit from Reference<> template class
+        which includes 32 bit atomic reference counter and flag used
+        mostly by scripting VM however it is also used in native code
+        quite a lot. By design it is a class created by heap allocations
+        however you may use most ref classes as stack allocated objects,
+        these references support standard copy and move operations
+        however their atomic counters and flags will be unaffected.
+    */
+    {
+        /* Reference heap allocations */
+        FileStream* Stream1 = new FileStream();
+        FileStream* Stream2 = new FileStream();
+        FileStream* Stream3 = new FileStream();
+        FileStream* Stream4 = new FileStream();
+        VI_CLEAR(Stream1); // Check if not null, then release and make nullptr if no references are left
+        VI_RELEASE(Stream2); // Check if not null and then release if no references are left
+        Stream3->AddRef(); // Add a reference to this object
+        Stream3->Release(); // Release a reference to this object
+        Stream3->Release(); // Release if no references are left
+        delete Stream4; // Release always (unsafe)
+
+        /* Reference stack allocations */
+        FileStream Stream5;
     }
     return 0;
 }
