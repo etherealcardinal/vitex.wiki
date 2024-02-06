@@ -1,13 +1,7 @@
-# Requirements
-
-+ **OpenSSL**
-
 # Async/await example
-
 This program shows how to make a async/await based app:
 
 ```cpp
-
 #include <vitex/vitex.h>
 #include <vitex/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
 
