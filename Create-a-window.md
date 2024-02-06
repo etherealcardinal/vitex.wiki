@@ -1,11 +1,9 @@
 # Requirements
-+ **D3D11**
-+ **OpenGL**
++ **D3D11** or **OpenGL**
 + **SDL2**
 
-The following program shows how to open a window with content managment and graphics device support, this example includes additional info about events, logging and graphics:
-
 # Window example
+The following program shows how to open a window with content management and graphics device support, this example includes additional info about events, logging and graphics:
 
 ```cpp
 #include <vitex/vitex.h>
