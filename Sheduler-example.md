@@ -1,5 +1,5 @@
 # Sheduler example
-The following program performs as many tasks as possible and prints how many of them were executed:
+WARNING: this example is CPU intensive. The following program performs as many tasks as possible and prints how many of them were executed:
 
 ```cpp
 // This header file includes only library init/deinit and core module
