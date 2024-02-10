@@ -33,7 +33,7 @@ public:
             Also note that when you update content manager's environment path it also sets working dir to
             updated path.
         */
-	OS::Directory::SetWorking(OS::Directory::GetModule()->c_str());
+        OS::Directory::SetWorking(OS::Directory::GetModule()->c_str());
     }
     virtual ~MyGame() override = default;
     void Initialize() override
@@ -100,9 +100,9 @@ public:
                 FloorMaterial->SetDiffuseMap(*Diffuse); // Set a diffuse texture
                 TopMaterial->SetDiffuseMap(*Diffuse);
             }
-            VI_RELEASE(FloorMaterial); // Decrease ref count and may be delete them
-            VI_RELEASE(TopMaterial);
-            VI_RELEASE(Diffuse); // Delete the texture
+            Memory::Release(FloorMaterial); // Decrease ref count and may be delete them
+            Memory::Release(TopMaterial);
+            Memory::Release(*Diffuse); // Delete the texture
         });
 
         Entity* Floor = Scene->AddEntity(); // Add a new entity that will represent a floor
@@ -129,7 +129,7 @@ public:
             auto* Drawable = Top->AddComponent<Components::Model>();
             Drawable->SetDrawable(*Cube);
             Drawable->SetMaterial(TopMaterial);
-            VI_RELEASE(Cube); // SetDrawable increases reference count so we must release this resource
+            Memory::Release(*Cube); // SetDrawable increases reference count so we must release this resource
 
             auto* Body = Top->AddComponent<Components::RigidBody>();
             Body->Load(Physics->CreateCube(), 100.0f); // Add a cube collision shape and set a non-zero mass so it won't be static
@@ -143,9 +143,9 @@ public:
 
             auto* Line = Light->AddComponent<Components::LineLight>();
             Line->Shadow.Enabled = true; // Enable shadows
-            Line->Shadow.Softness = 6.0f; // Set softness
+            Line->Shadow.Softness = 12.0f; // Set softness
             Line->Shadow.Iterations = 64; // PCF iterations for soft shadows
-            Line->Shadow.Bias = 0.00007f; // Shadow bias
+            Line->Shadow.Bias = -0.00001f; // Shadow bias
             Line->Sky.Intensity = 12.0f; // Sky dome intensity
             Line->Emission = 4.0f; // Light intensity
         }
