@@ -7,7 +7,7 @@ This program will show how to create a simple quad using immediate mode renderin
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/engine.h>
+#include <vitex/engine.h>
 
 using namespace Vitex::Core;
 using namespace Vitex::Compute;
