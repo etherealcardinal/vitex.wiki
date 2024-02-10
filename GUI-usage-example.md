@@ -8,7 +8,6 @@ Embedded GUI library allows HTML and CSS usage, as well as MVC bindings, also th
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/engine.h>
 #include <vitex/engine/renderers.h>
 
 using namespace Vitex::Core;
@@ -29,7 +28,6 @@ public:
         Entity* Camera = Scene->GetCameraEntity(); // Create and apply a new camera
         RenderSystem* System = Scene->GetRenderer(); // Fetch camera's renderer
         auto* UI = System->AddRenderer<Renderers::UserInterface>()->GetContext(); // Add UI renderer and fetch it's context
-
         UI->LoadFontFace("https://fonts.gstatic.com/s/audiowide/v16/l7gdbjpo0cum0ckerWCdlg_O.woff2"); // Try to load a font-face from remote URL (there is no embedded font so it must be present in order to render any text)
         UI->AddCSS(VI_STRINGIFY(
             .quad {
@@ -88,8 +86,9 @@ public:
     }
     void Dispatch(Timer* Time) override
     {
-        Activity->DispatchBlocking(GetGUI()->GetIdleTimeoutMs(2000)); // Sleep up to 2secs if no repaint is required by GUI
-        GetGUI()->ReplaceHTML(".metrics", Stringify::Text(VI_STRINGIFY(
+		auto* UI = TryGetUI();
+        Activity->DispatchBlocking(UI->GetIdleTimeoutMs(10)); // Sleep up to 2secs if no repaint is required by GUI
+		UI->ReplaceHTML(".metrics", Stringify::Text(VI_STRINGIFY(
             <p>%i <span>fps</span></p>
             <p>%f <span>ms</span></p>
             ), (int)Time->GetFrames(), Time->GetStep() * 1000.0)); // Fetch current GUI context and replace inner HTML of element that is matching ".metrics" selector
