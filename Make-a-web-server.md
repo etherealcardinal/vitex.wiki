@@ -125,7 +125,7 @@ int main()
         // http server will shutdown all
         // remaining connections without
         // awaiting for responses.
-        VI_RELEASE(Server);
+        Memory::Release(Server);
     }
     return 0;
 }
