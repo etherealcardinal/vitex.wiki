@@ -7,7 +7,7 @@ The following program shows how to open a window with content management and gra
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/engine.h>
+#include <vitex/engine.h>
 
 using namespace Vitex::Core;
 using namespace Vitex::Compute;
