@@ -7,7 +7,6 @@ Async request management is not as simple as blocking. Here we have a multiplexe
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/network.h>
 #include <vitex/network/http.h>
 
 using namespace Vitex::Core;
@@ -76,7 +75,7 @@ int main()
             HTTP::RequestFrame Request;
             // Select needed route on remote server, default
             // HTTP version is 1.1 and default method is GET
-            Request.URI.assign("/posts/1");
+            Request.Location.assign("/posts/1");
 
             // Send request and fetch response body into memory,
             // this function can return error in case of body
@@ -138,7 +137,6 @@ Fetch API was implemented to simplify async requests to HTTP servers, it does sh
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/network.h>
 #include <vitex/network/http.h>
 
 using namespace Vitex::Core;
@@ -188,10 +186,8 @@ In case if you just want to load a file from local storage, remote storage, or c
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/network.h>
 
 using namespace Vitex::Core;
-using namespace Vitex::Network;
 
 int main()
 {
