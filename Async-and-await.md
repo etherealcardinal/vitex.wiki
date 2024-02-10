@@ -3,10 +3,8 @@ This program shows how to make a async/await based app:
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/compute.h> // Will add compute module (cryptographic, trigonometry, physics functions)
 
 using namespace Vitex::Core;
-using namespace Vitex::Compute;
 
 Promise<void> SetTimeout(uint64_t TimeoutMs)
 {
@@ -75,9 +73,9 @@ int main()
     // Start coasync/coawait testing
     Debug->WriteLine("test start");
 
-    // Process incoming tasks while there
-    // are any
-    while (Queue->Dispatch());
+    // Process incoming tasks while there are any
+    while (Queue->Dispatch())
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
 
     // This will block until result has been fetched
     uint64_t TimeTaken = Future.Get();
