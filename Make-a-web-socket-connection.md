@@ -3,7 +3,6 @@ You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) webs
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/core/network.h>
 #include <vitex/network/http.h>
 
 using namespace Vitex::Core;
@@ -64,7 +63,7 @@ int main()
                     // queuing. Message queue is used only in case
                     // if Send() function was called twice from different
                     // threads
-                    Frame->Send("Hello, world!", 12, HTTP::WebSocketOp::Text, [](HTTP::WebSocketFrame* Frame)
+                    Frame->Send(std::string_view("Hello, world!"), HTTP::WebSocketOp::Text, [](HTTP::WebSocketFrame* Frame)
                     {
                         // Call Next() as soon as we are
                         // done processing this event
@@ -89,14 +88,14 @@ int main()
                 // be handled fully by user including Next() initiation otherwise if
                 // we return false, then opcode will be handled automatically including
                 // call to Next() and, if needed, some specific response actions
-                WebSocket->Receive = [Debug](HTTP::WebSocketFrame* Frame, HTTP::WebSocketOp Opcode, const char* Buffer, size_t Size)
+                WebSocket->Receive = [Debug](HTTP::WebSocketFrame* Frame, HTTP::WebSocketOp Opcode, const std::string_view& Buffer)
                 {
                     // Check if we have received binary or text payload
                     if (Opcode != HTTP::WebSocketOp::Binary && Opcode != HTTP::WebSocketOp::Text)
                         return false;
 
                     // We have received some message, log it
-                    Debug->fWriteLine("[ws-msg] %.*s", (int)Size, Buffer);
+                    Debug->fWriteLine("[ws-msg] %.*s", (int)Buffer.size(), Buffer.data());
 
                     // Process next action
                     Frame->Next();
