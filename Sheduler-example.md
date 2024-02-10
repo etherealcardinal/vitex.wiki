@@ -2,6 +2,10 @@
 WARNING: this example is CPU intensive. The following program performs as many tasks as possible and prints how many of them were executed:
 
 ```cpp
+#include <vitex/vitex.h>
+
+using namespace Vitex::Core;
+
 void PrintShedulerInternals(Console* Debug, Schedule* Queue);
 void ExecuteDummyTask(uint64_t* Iterations)
 {
@@ -49,14 +53,13 @@ int main()
     for (auto& Iterations : Tasks)
         Queue->SetTask(std::bind(&ExecuteDummyTask, &Iterations));
 
-#ifndef NDEBUG
+#if !defined(NDEBUG) && 0
     // While we are in debug mode it could be
     // useful to print internal state of scheduler
     // which if used carefully might get a hint
     // at a problem with execution latencies,
     // available only in debug mode
-
-    // std::thread Debugger(std::bind(&PrintShedulerInternals, Debug, Queue));
+    std::thread Debugger(std::bind(&PrintShedulerInternals, Debug, Queue));
 #endif
 
     // Sleep for 10 seconds and then stop scheduling
@@ -78,11 +81,10 @@ int main()
     Debug->fWriteLine("test time: %" PRIu64 " ms", Diff.count());
     Debug->ReadChar();
 
-#ifndef NDEBUG
+#if !defined(NDEBUG) && 0
     // Join the debugging thread if possible
-    
-    // if (Debugger.joinable())
-    //     Debugger.join();
+    if (Debugger.joinable())
+        Debugger.join();
 #endif
 
     return 0;
