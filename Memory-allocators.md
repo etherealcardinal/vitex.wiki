@@ -28,12 +28,12 @@ int main()
     /* Global allocator */
     {
         /* C-style allocations */
-        char* Buffer1 = VI_MALLOC(char, sizeof(char) * 16); // Allocate 16 bytes of type char
-        VI_FREE(Buffer1); // Deallocate 16 bytes of type char
+        char* Buffer1 = Memory::Allocate<char>(sizeof(char) * 16); // Allocate 16 bytes of type char
+        Memory::Deallocate(Buffer1); // Deallocate 16 bytes of type char
 
         /* Object allocations */
-        std::string* Buffer2 = VI_NEW(std::string);
-        VI_DELETE(basic_string, Buffer2);
+        std::string* Buffer2 = Memory::New<std::string>();
+        Memory::Delete(Buffer2);
 
         /* Reference allocations */
         FileStream* Stream = new FileStream();
@@ -71,15 +71,15 @@ int main()
         {
             UAlloc<Allocators::LinearAllocator> Unique(Allocator); // Bind local allocator to current scope
             /* We can allocate more memory than allocator has, it will restructure internal buffers accordingly */
-            char* Buffer = VI_MALLOC(char, sizeof(char) * 1024 * 16);
-            VI_FREE(Buffer);
+            char* Buffer = Memory::Allocate<char>(sizeof(char) * 1024 * 16);
+            Memory::Deallocate(Buffer);
 
             /*
                 After the end of UAlloc scope it will reset the local allocator and shrink internal buffers from
                 multiple memory chunks to single big chunk if needed
             */
         }
-            
+
         // Allocator will free internal buffers here
     }
 
@@ -99,16 +99,14 @@ int main()
         FileStream* Stream1 = new FileStream();
         FileStream* Stream2 = new FileStream();
         FileStream* Stream3 = new FileStream();
-        FileStream* Stream4 = new FileStream();
-        VI_CLEAR(Stream1); // Check if not null, then release and make nullptr if no references are left
-        VI_RELEASE(Stream2); // Check if not null and then release if no references are left
-        Stream3->AddRef(); // Add a reference to this object
-        Stream3->Release(); // Release a reference to this object
-        Stream3->Release(); // Release if no references are left
-        delete Stream4; // Release always (unsafe)
+        Memory::Release(Stream1); // Check if not null, then release and make nullptr if no references are left
+        Stream2->AddRef(); // Add a reference to this object
+        Stream2->Release(); // Release a reference to this object
+        Stream2->Release(); // Release if no references are left
+        delete Stream3; // Release always (unsafe)
 
         /* Reference stack allocations */
-        FileStream Stream5;
+        FileStream Stream4;
     }
     return 0;
 }
