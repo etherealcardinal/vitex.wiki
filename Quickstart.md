@@ -9,7 +9,7 @@ Performance timers. Submillisecond performance matters for game engine or CPU in
 
 Asynchronous watchers. These are used for deferred tasks, for example HTTP request could be sent but the result was never used, memory could be leaked. Transaction to database could be sent from one thread and response could be received from the other thread but time it took could be way more that it should have taken. Watchers are assigned to every promise and socket. Use _VI_WATCH()_ and _VI_WATCH_AT()_.
 
-Memory tracking. Every possible to reach bit of heap allocation will be tracked in debug build, if something was not released at the end of program, it will be logged with appropriate source of origin. However it does not mean full stacktrace, this could be too wasteful even  for debug build. Instead it is used as an indication for higher level memory analysis tool.
+Memory tracking. Every possible to reach bit of heap allocation will be tracked in debug build, if something was not released at the end of program, it will be logged with appropriate source of origin. However it does not mean full stacktrace, this could be too wasteful even  for debug build. Instead it is used as an indication for higher level memory analysis tool. Note: debug allocator acquires exclusive lock on every allocation.
 
 Intensive logging. Framework supports debug/trace logs, they are called this way because they should not be used in release mode (at least for fully tested app). Debug logs are low level reports of what essentially happens under the hood, tracing logs are used for deepest analysis, they log every IO operation such as file read/write, crypto operations, etc.
 
@@ -121,12 +121,10 @@ int main()
     // Framework supports mixed reference counting,
     // this way you can simply release objects with
     // standard delete or you can use AddRef/Release,
-    // depends on your needs, so it is okay to:
+    // depends on your needs, so it is okay-ish to:
     //     delete Debug;
-    // I recommend you to use Release whenever it's
-    // possible, there are also VI_RELEASE and VI_CLEAR
-    // macros to safely release objects. VI_CLEAR also
-    // makes object nullptr.
+    // However note it bypasses reference counter
+    // checks and may lead to use after free.
 
     return 0;
 }
