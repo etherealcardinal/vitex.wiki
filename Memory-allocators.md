@@ -43,7 +43,7 @@ int main()
             Standard allocator replacement:
             some standard container types are aliased with custom allocator,
             if VI_ALLOCATOR is enabled then everything that this container
-            will allocate would go through VI_MALLOC/VI_FREE
+            will allocate would go through Memory::Allocate/Free
         */
         Vector<char> Data1; // This could be an alias to std::vector
         Data1.reserve(64);
