@@ -86,12 +86,12 @@ public:
     }
     void Dispatch(Timer* Time) override
     {
-		auto* UI = TryGetUI();
+        auto* UI = TryGetUI();
         Activity->Dispatch(UI->GetIdleTimeoutMs(10)); // Sleep up to 2secs if no repaint is required by GUI
-		UI->ReplaceHTML(".metrics", Stringify::Text(VI_STRINGIFY(
+        UI->ReplaceHTML(".metrics", Stringify::Text(VI_STRINGIFY(
             <p>%i <span>fps</span></p>
             <p>%f <span>ms</span></p>
-            ), (int)Time->GetFrames(), Time->GetStep() * 1000.0)); // Fetch current GUI context and replace inner HTML of element that is matching ".metrics" selector
+        ), (int)Time->GetFrames(), Time->GetStep() * 1000.0)); // Fetch current GUI context and replace inner HTML of element that is matching ".metrics" selector
         Scene->Dispatch(Time);
     }
     void Publish(Timer* Time) override
