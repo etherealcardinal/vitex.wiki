@@ -19,7 +19,7 @@ int main()
         int32_t Num2 = *FromString<int32_t>("2"); // Unwrapping rvalue in-place
         printf("num (2): %i\n", Num2);
 
-        int32_t Num3 = FromString<int32_t>("3").Expect("parsing int32"); // Rust-like expect()
+        int32_t Num3 = FromString<int32_t>("3").Expect("int32 parsing error"); // Rust-like expect()
         printf("num (3): %i\n", Num3);
 
         int32_t Num4 = FromString<int32_t>("4").Or(0); // Get stored value or other value
