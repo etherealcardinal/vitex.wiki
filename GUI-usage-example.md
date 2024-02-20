@@ -87,7 +87,7 @@ public:
     void Dispatch(Timer* Time) override
     {
         auto* UI = TryGetUI();
-        Activity->Dispatch(UI->GetIdleTimeoutMs(10)); // Sleep up to 2secs if no repaint is required by GUI
+        Activity->Dispatch(UI->GetIdleTimeoutMs(10)); // Sleep up to 10ms if no repaint is required by GUI
         UI->ReplaceHTML(".metrics", Stringify::Text(VI_STRINGIFY(
             <p>%i <span>fps</span></p>
             <p>%f <span>ms</span></p>
