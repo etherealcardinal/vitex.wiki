@@ -36,7 +36,7 @@ int main()
         // Listen to http://127.0.0.1:8080 from all hosts (*),
         // every listener can also be bound to specific Host
         // requested by HTTP connection.
-        Router->Listen("127.0.0.1", 8080);
+        Router->Listen("127.0.0.1", "8080").Expect("listener binding error");
 
         // Every GET request will be routed to this callback.
         Router->Get("/", [](HTTP::Connection* Base)
@@ -82,7 +82,7 @@ int main()
                 Base->Request.Referrer.c_str(),
                 Base->Request.Query.empty() ? "" : "?",
                 Base->Request.Query.c_str(),
-                Base->RemoteAddress,
+                Base->Base->GetPeerIpAddress()->c_str(),
                 Base->Stream->Outcome,
                 Base->Info.Finish - Base->Info.Start);
             return true;
