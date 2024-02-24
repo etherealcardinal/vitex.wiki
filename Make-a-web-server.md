@@ -105,7 +105,7 @@ int main()
         // Listen for connections, this function
         // does not block and can also fail for
         // some reason, mainly permissions related.
-        Server->Listen().Expect("listener binding error");
+        Server->Listen().Expect("listen queue error");
         VI_INFO("[http] listening for http://127.0.0.1:8080");
 
         // Initialize a default scheduling policy and
