@@ -68,7 +68,7 @@ int main()
 
         auto End = Schedule::GetClock();
         Coreturn (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(End - Start).count();
-    });
+    }, true); // By specifying true value we enforce coroutine to be send to scheduler
 
     // Start coasync/coawait testing
     Debug->WriteLine("test start");
