@@ -38,7 +38,7 @@ public:
     virtual ~MyGame() override = default;
     void Initialize() override
     {
-        auto Diffuse = Content->LoadAsync<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
+        auto Diffuse = Content->LoadDeferred<Texture2D>("https://img.freepik.com/free-vector/simple-pattern-background_1319-147.jpg"); // Try to load a 2D texture from web server
         /*
             Try to load a model object from ./content/cube.obj,
             Vitex likes it's internal .XML, .JSON, .JSONB or .JSONB.GZ model format,
