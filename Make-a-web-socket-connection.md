@@ -27,16 +27,13 @@ int main()
             // websocket server that we can connect to,
             // so i suppose that you are running a
             // websocket server locally on 8080 port
-            RemoteHost Address;
-            Address.Hostname = "127.0.0.1";
-            Address.Port = 8080;
-            Address.Secure = false;
+            auto Address = Coawait(DNS::Get()->LookupDeferred("127.0.0.1", "8080", DNSType::Connect));
 
             // For websockets, it is recommended to
             // set socket timeout to zero which means
             // no timeout
             HTTP::Client* Client = new HTTP::Client(0);
-            if (Coawait(Client->Connect(&Address, true)))
+            if (Address && Coawait(Client->Connect(*Address, true)))
             {
                 // Here we are requesting a websocket context
                 // it will be created if it was not already
@@ -135,7 +132,7 @@ int main()
         });
 
         while (Queue->IsActive())
-            Multiplexer::Get()->Dispatch(200);
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
         Queue->Release();
         Debug->Read(1);
