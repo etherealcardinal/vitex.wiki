@@ -66,7 +66,7 @@ int main()
             execute anything, only prepare
             the generator
         */
-        auto Sequence = FibonacciSequence(64);
+        auto Sequence = FibonacciSequence(93);
 
         /*
             Await for results and if there are
