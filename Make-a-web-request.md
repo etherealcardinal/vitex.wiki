@@ -2,8 +2,7 @@
 + **OpenSSL**
 
 # Non-blocking requests with coroutines
-
-Async request management is not as simple as blocking. Here we have a multiplexer, it is used to process incoming sockets, if some non-blocking socket needs to read/write something and while this operation, it rejects, then it goes straight to multiplexer which uses some of polling methods like select, poll, kqueue, epoll or iocp. When multiplexer receives a signal that informs about socket operation state, it notifies socket and make this operation, this goes until there are no more read/write requests from socket, if that happens then Multiplexer just drops this socket. Management of async IO operations is based on callbacks, it's quite hard to make some complex logic out of it run smoothly, especially when debugging however socket client abstraction uses promises so it's quite a lot easier to manage.
+Following program uses close to low level API for making HTTP requests. It has a lot of control over how the request is made and can use keep alive to reuse the connection. However, this API is quite complex in return for it's control, this makes it's use very rare.
 
 ```cpp
 #include <vitex/vitex.h>
@@ -38,7 +37,7 @@ int main()
         // will be closed after destruction or close
         // request. Just instantiate uplinks singleton and
         // it will start working automatically.
-        /* Uplinks* Cache = Uplinks::Get(); */
+        /* Uplinks::LinkInstance(); */
 
         // Create a client with 5000 ms read/write timeout
         HTTP::Client* Client = new HTTP::Client(5000);
@@ -51,17 +50,17 @@ int main()
         // case
         Coasync<void>([Client, Queue, Debug]() -> Promise<void>
         {
-            // Network::RemoteHost holds a readable address
-            RemoteHost Address;
-            // DNS hostname or ip-address
-            Address.Hostname = "jsonplaceholder.typicode.com";
-            // Port, usually for https we use 443, for http 80
-            Address.Port = 443;
-            // Indicate that we want SSL support
-            Address.Secure = true;
+            // Try to resolve a domain name that we want to connect to and specify target port
+            auto Address = Coawait(DNS::Get()->LookupDeferred("jsonplaceholder.typicode.com", "443", DNSType::Connect));
+            if (!Address)
+            {
+                // For this example we assume that server is online
+                Debug->WriteLine("[err] cannot resolve hostname: " + Address.What());
+                CoreturnVoid; // Needed for compatibility between stack-based and generator-based coroutines
+            }
 
-            // Connect to remote server with our hostname (async = true)
-            auto Connected = Coawait(Client->Connect(&Address, true));
+            // Connect to remote server with our hostname (use non-blocking sockets, use tls and verify up to 100 peers)
+            auto Connected = Coawait(Client->Connect(*Address, true, PEER_VERITY_DEFAULT));
             if (!Connected)
             {
                 // For this example we assume that server is online
