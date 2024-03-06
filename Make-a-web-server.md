@@ -89,8 +89,8 @@ int main()
             return true;
         };
 
-        // Create new HTTP server instance.
-        HTTP::Server* Server = new HTTP::Server();
+        // Create new HTTP server instance using unique_ptr impl.
+        UPtr<HTTP::Server> Server = new HTTP::Server();
 
         // Configure it using prepared router,
         // configuration might fail in some
@@ -123,10 +123,9 @@ int main()
         Queue->Start(Policy);
 
         // When scheduler stops working
-        // http server will shutdown all
+        // http server will shutdown, all
         // remaining connections without
         // awaiting for responses.
-        Memory::Release(Server);
     }
     return 0;
 }
