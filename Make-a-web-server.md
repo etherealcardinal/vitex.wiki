@@ -82,7 +82,7 @@ int main()
                 Base->Request.Referrer.c_str(),
                 Base->Request.Query.empty() ? "" : "?",
                 Base->Request.Query.c_str(),
-                Base->Base->GetPeerIpAddress()->c_str(),
+                Base->GetPeerIpAddress()->c_str(),
                 Base->Stream->Outcome,
                 Base->Info.Finish - Base->Info.Start);
             return true;
