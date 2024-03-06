@@ -76,13 +76,14 @@ int main()
         // processed in any way, Base is root route: "/"
         Router->Base->Callbacks.Access = [](HTTP::Connection* Base)
         {
+            auto Address = Base->GetPeerIpAddress();
             VI_INFO("[http] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
                 Base->Response.StatusCode,
                 Base->Request.Method,
                 Base->Request.Referrer.c_str(),
                 Base->Request.Query.empty() ? "" : "?",
                 Base->Request.Query.c_str(),
-                Base->GetPeerIpAddress()->c_str(),
+                Address ? Address->c_str() : "[peer lost]",
                 Base->Stream->Outcome,
                 Base->Info.Finish - Base->Info.Start);
             return true;
