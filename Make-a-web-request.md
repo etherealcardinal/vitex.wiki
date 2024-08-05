@@ -60,7 +60,7 @@ int main()
             }
 
             // Connect to remote server with our hostname (use non-blocking sockets, use tls and verify up to 100 peers)
-            auto Connected = Coawait(Client->Connect(*Address, true, PEER_VERITY_DEFAULT));
+            auto Connected = Coawait(Client->ConnectAsync(*Address, PEER_VERITY_DEFAULT));
             if (!Connected)
             {
                 // For this example we assume that server is online
