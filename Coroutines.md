@@ -4,70 +4,70 @@ This program shows how to make a coroutine (fibers only) based app:
 ```cpp
 #include <vitex/vitex.h>
 
-using namespace Vitex::Core;
+using namespace vitex::core;
 
 int main()
 {
-    Vitex::Runtime Scope;
-    // Show the Console
-    Console* Debug = Console::Get();
-    Debug->Show();
+    vitex::runtime scope;
+    // show the console
+    console* debug = console::get();
+    debug->show();
 
-    // Create a Costate with default stack size of 64KB,
-    // we can use coroutines only from thread where Costate
+    // create a costate with default stack size of 64KB,
+    // we can use coroutines only from thread where costate
     // was created, so if you want to use coroutines in
     // multithreaded environment, then you have to create
-    // Costate for every thread that wants to process
+    // costate for every thread that wants to process
     // coroutines
-    Costate* State = new Costate();
+    costate* state = new costate();
 
-    // Pop new coroutine, it will not be executed
-    // until call to Resume(Coroutine*) or Dispatch()
-    Coroutine* Routine = State->Pop([State, Debug]()
+    // pop new coroutine, it will not be executed
+    // until call to resume(coroutine*) or dispatch()
+    coroutine* routine = state->pop([state, debug]()
     {
-        // Logs coroutine enter
-        Debug->WriteLine("coroutine-enter");
+        // logs coroutine enter
+        debug->write_line("coroutine-enter");
 
-        // Suspend (yield) execution and return to
+        // suspend (yield) execution and return to
         // caller by switching contexts
-        State->Suspend();
+        state->suspend();
 
-        // After this log line we will be automatically
+        // after this log line we will be automatically
         // returned to caller's context
-        Debug->WriteLine("coroutine-exit");
+        debug->write_line("coroutine-exit");
     });
-    // Optional return callback, called only once then gets reset
-    Routine->Return = [Debug]()
+    // optional return callback, called only once then gets reset
+    routine->defer = [debug]()
     {
-        // This line will be executed after coroutine calls Suspend()
-        Debug->WriteLine("coroutine-suspend");
+        // this line will be executed after coroutine calls suspend()
+        debug->write_line("coroutine-suspend");
     };
 
-    // Here we about to start processing coroutines
-    Debug->WriteLine("main-enter");
+    // here we about to start processing coroutines
+    debug->write_line("main-enter");
 
-    // Resuming specific coroutine until
+    // resuming specific coroutine until
     // it has finished the execution
-    while (State->Resume(Routine) != Coexecution::Finished) // while (State->Dispatch())
+    while (state->resume(routine) != coexecution::finished) // while (state->dispatch())
     {
-        // This line will be executed when execution is interrupted
-        Debug->WriteLine("main-dispatch");
+        // this line will be executed when execution is interrupted
+        debug->write_line("main-dispatch");
     }
 
-    // We are done processing coroutines
-    Debug->WriteLine("main-exit");
+    // we are done processing coroutines
+    debug->write_line("main-exit");
 
-    // Hold execution
-    Debug->Read(1);
+    // hold execution
+    debug->read(1);
 
-    // Release memory, we can actually
+    // release memory, we can actually
     // push back coroutine to release it
-    // by using Push(Coroutine*) method,
+    // by using push(coroutine*) method,
     // but here we don't really care, when
-    // Costate releases, it also releases
+    // costate releases, it also releases
     // all coroutines that were popped
-    State->Release();
-    Debug->Release();
+    state->release();
+    debug->release();
 
     return 0;
 }
