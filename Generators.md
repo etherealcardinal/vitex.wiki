@@ -2,83 +2,82 @@
 This program shows how to use C++20-like generators:
 
 ```cpp
-
 #include <vitex/vitex.h>
 #include <iostream>
 
-using namespace Vitex::Core;
+using namespace vitex::core;
 
 /*
-    This is basically a C++20 example code rewritten for Vitex generators
+    this is basically a c++20 example code rewritten for vitex generators
     https://en.cppreference.com/w/cpp/language/coroutines#co_yield
 */
-Generator<uint64_t> FibonacciSequence(uint8_t Size)
+generator<uint64_t> fibonacci_sequence(uint8_t size)
 {
-    /* Return a coroutine wrapped into a generator */
-    return Cogenerate<uint64_t>([Size](Generator<uint64_t>& Results) -> Promise<void>
+    /* defer a coroutine wrapped into a generator */
+    return cogenerate<uint64_t>([size](generator<uint64_t>& results) -> promise<void>
     {
-        if (Size == 0)
-            CoreturnVoid;
+        if (size == 0)
+            coreturn_void;
 
         /*
-            This is equal to:
+            this is equal to:
                 co_yield 0;
         */
-        Coawait(Results << 0);
-        if (Size == 1)
-            CoreturnVoid;
+        coawait(results << 0);
+        if (size == 1)
+            coreturn_void;
 
-        Coawait(Results << 1);
-        if (Size == 2)
-            CoreturnVoid;
+        coawait(results << 1);
+        if (size == 2)
+            coreturn_void;
 
-        uint64_t A = 0, B = 1;
-        for (uint8_t i = 2; i < Size; i++)
+        uint64_t a = 0, b = 1;
+        for (uint8_t i = 2; i < size; i++)
         {
-            uint64_t C = A + B;
-            Coawait(Results << C);
-            A = B;
-            B = C;
+            uint64_t c = a + b;
+            coawait(results << c);
+            a = b;
+            b = c;
         }
 
-        CoreturnVoid;
+        coreturn_void;
     });
 }
 
 int main()
 {
-    Vitex::Runtime Scope;
-    Console* Debug = Console::Get();
-    Debug->Show();
+    vitex::runtime scope;
+    console* debug = console::get();
+    debug->show();
 
-    /* This example is fully singlethreaded */
-    Schedule::Desc Policy;
-    Policy.Parallel = false;
+    /* this example is fully singlethreaded */
+    schedule::desc policy;
+    policy.parallel = false;
 
-    Schedule* Queue = Schedule::Get();
-    Queue->Start(Policy);
+    schedule* queue = schedule::get();
+    queue->start(policy);
 
-    Coasync<void>([]() -> Promise<void>
+    coasync<void>([]() -> promise<void>
     {
         /*
-            Receive a number generator,
+            receive a number generator,
             this call won't actually
             execute anything, only prepare
             the generator
         */
-        auto Sequence = FibonacciSequence(93);
+        auto sequence = fibonacci_sequence(93);
 
         /*
-            Await for results and if there are
+            await for results and if there are
             any then print out received value
         */
-        for (size_t j = 0; Coawait(Sequence.Next()); j++)
-            std::cout << "fib(" << j << ")=" << Sequence() << '\n';
-        CoreturnVoid;
+        for (size_t j = 0; coawait(sequence.next()); j++)
+            std::cout << "fib(" << j << ")=" << sequence() << '\n';
+        coreturn_void;
     });
 
-    while (Queue->Dispatch());
-    Queue->Release();
+    while (queue->dispatch());
+    queue->release();
     (void)getchar();
 
     return 0;
