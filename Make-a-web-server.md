@@ -3,126 +3,126 @@ Following program shows how to create a simple HTTP server that can process API 
 
 ```cpp
 #include <vitex/vitex.h>
-#include <vitex/network/http.h> // Will add HTTP module (HTTP/WS client/server functions)
+#include <vitex/network/http.h> // will add http module (http/ws client/server functions)
 
-using namespace Vitex::Core;
-using namespace Vitex::Network;
+using namespace vitex::core;
+using namespace vitex::network;
 
 int main()
 {
-    Vitex::Runtime Scope;
+    vitex::runtime scope;
     {
-        // Bind a Ctrl+C signal listener that will stop the scheduler
-        OS::Process::SetSignalCallback(Signal::SIG_INT, [](int)
+        // bind a ctrl+c signal listener that will stop the scheduler
+        os::process::bind_signal(signal_code::SIG_INT, [](int)
         {
-            // Cleanup signal listener
-            OS::Process::SetSignalDefault(Signal::SIG_INT);
+            // cleanup signal listener
+            os::process::rebind_signal(signal_code::SIG_INT);
 
-            // Shutdown scheduler
-            Schedule::Get()->Stop();
+            // shutdown scheduler
+            schedule::get()->stop();
         });
 
-        // Show a console and logging output
-        Console* Debug = Console::Get();
-        ErrorHandling::SetFlag(LogOption::Active, true);
-        Debug->Show();
+        // show a console and logging output
+        console* debug = console::get();
+        error_handling::set_flag(log_option::active, true);
+        debug->show();
 
-        // MapRouter is a special router for HTTP server
+        // map_router is a special router for http server
         // it can route requests from different listeners.
-        // It also contains basic connection configurations
+        // it also contains basic connection configurations
         // including SSL data.
-        HTTP::MapRouter* Router = new HTTP::MapRouter();
+        http::map_router* router = new http::map_router();
 
-        // Listen to http://127.0.0.1:8080 from all hosts (*),
-        // every listener can also be bound to specific Host
-        // requested by HTTP connection.
-        Router->Listen("127.0.0.1", "8080").Expect("listener binding error");
+        // listen to http://127.0.0.1:8080 from all hosts (*),
+        // every listener can also be bound to specific host
+        // requested by http connection.
+        router->listen("127.0.0.1", "8080").expect("listener binding error");
 
-        // Every GET request will be routed to this callback.
-        Router->Get("/", [](HTTP::Connection* Base)
+        // every GET request will be routed to this callback.
+        router->get("/", [](http::connection* base)
         {
-            // There are two ways to handle HTTP connections,
+            // there are two ways to handle http connections,
             // this is the easy way where we just specify output
             // status, headers and content, then all the async stuff
-            // will be done automatically. Another way to do it
-            // is to use connection's Stream field that can
-            // send and receive data. This way you can manually
-            // operate with network. Function named Next will finish
+            // will be done automatically. another way to do it
+            // is to use connection's stream field that can
+            // send and receive data. this way you can manually
+            // operate with network. function named next will finish
             // processing this request and will go to the next one.
-            // Connection also includes functions that may be used
+            // connection also includes functions that may be used
             // for receiving the body and sending response in chunks
             // either by using chunked encoding or by streaming known
             // body size.
 
-            // Set content type to text/plain, default is binary stream,
+            // set content type to text/plain, default is binary stream,
             // this functions does not send any data.
-            Base->Response.SetHeader("Content-Type", "text/plain");
+            base->response.set_header("Content-Type", "text/plain");
 
-            // Add data to output content, this function also
+            // add data to output content, this function also
             // does not send any data, just prepares it.
-            Base->Response.Content.Assign("Hello, World!");
+            base->response.content.assign("Hello, world!");
 
-            // Next is used to tell that we have successfully
-            // processed the request. Abort means the same but
+            // next is used to tell that we have successfully
+            // processed the request. abort means the same but
             // request it self was not satisfied or it can
             // mean that we cannot finish request because of
             // network error, timeout, reset or other cause.
             // NOTE: after call to any of these functions
             // we must not use that connection afterwards.
-            return Base->Next(200);
+            return base->next(200);
         });
 
-        // Set logging callback, it is called when request was
-        // processed in any way, Base is root route: "/"
-        Router->Base->Callbacks.Access = [](HTTP::Connection* Base)
+        // set logging callback, it is called when request was
+        // processed in any way, base is root route: "/"
+        router->base->callbacks.access = [](http::connection* base)
         {
-            auto Address = Base->GetPeerIpAddress();
+            auto address = base->get_peer_ip_address();
             VI_INFO("[http] %i %s \"%s%s%s\" -> %s / %llub (%llu ms)",
-                Base->Response.StatusCode,
-                Base->Request.Method,
-                Base->Request.Referrer.c_str(),
-                Base->Request.Query.empty() ? "" : "?",
-                Base->Request.Query.c_str(),
-                Address ? Address->c_str() : "[peer lost]",
-                Base->Stream->Outcome,
-                Base->Info.Finish - Base->Info.Start);
+                base->response.status_code,
+                base->request.method,
+                base->request.referrer.c_str(),
+                base->request.query.empty() ? "" : "?",
+                base->request.query.c_str(),
+                address ? address->c_str() : "[peer lost]",
+                base->stream->outcome,
+                base->info.finish - base->info.start);
             return true;
         };
 
-        // Create new HTTP server instance using unique_ptr impl.
-        UPtr<HTTP::Server> Server = new HTTP::Server();
+        // create new http server instance using unique_ptr impl.
+        uptr<http::server> server = new http::server();
 
-        // Configure it using prepared router,
+        // configure it using prepared router,
         // configuration might fail in some
         // cases mainly caused by directories
         // that were chosen so we must check it
-        // before continuing. Also router and
+        // before continuing. also router and
         // all resources that it allocated
-        // will be freed automatically. You
+        // will be freed automatically. you
         // can't call this function when server
         // is active (not thread safe)
-        Server->Configure(Router).Expect("configuration error");
+        server->configure(router).expect("configuration error");
 
-        // Listen for connections, this function
+        // listen for connections, this function
         // does not block and can also fail for
         // some reason, mainly permissions related.
-        Server->Listen().Expect("listen queue error");
+        server->listen().expect("listen queue error");
         VI_INFO("[http] listening for http://127.0.0.1:8080");
 
-        // Initialize a default scheduling policy and
-        // bind the ping callback. This callback can
+        // initialize a default scheduling policy and
+        // bind the ping callback. this callback can
         // be used to allow scheduler to take over
         // the initiator thread until shutdown gets
-        // requested. If ping functions returns false
+        // requested. if ping functions returns false
         // then scheduler will release acquired thread
-        Schedule::Desc Policy;
-        Policy.Ping = []() { return true; };
+        schedule::desc policy;
+        policy.ping = []() { return true; };
 
-        // Start scheduling tasks (will block)
-        Schedule* Queue = Schedule::Get();
-        Queue->Start(Policy);
+        // start scheduling tasks (will block)
+        schedule* queue = schedule::get();
+        queue->start(policy);
 
-        // When scheduler stops working
+        // when scheduler stops working
         // http server will shutdown, all
         // remaining connections without
         // awaiting for responses.
