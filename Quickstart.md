@@ -20,110 +20,110 @@ Pretty much all of that functionally gets removed. You can however still use deb
 This example shows a simple console application with different message types.
 
 ```cpp
-// This header file includes only library init/deinit and core module
+// this header file includes only library init/deinit and core module
 #include <vitex/vitex.h>
 
-using namespace Vitex::Core;
+using namespace vitex::core;
 
 int main()
 {
-    // Library initialization, dependency
+    // library initialization, dependency
     // initialization can be configured using
     // using scope mask in the constructor,
     // default initialization preset = app mode
-    Vitex::Runtime Scope;
+    vitex::runtime scope;
 
-    // Activate logging messages
-    ErrorHandling::SetFlag(LogOption::Active, true);
+    // activate logging messages
+    error_handling::set_flag(log_option::active, true);
 
-    // Get or create a console singleton
-    // you may just create a new Core::Console,
+    // get or create a console singleton
+    // you may just create a new core::console,
     // but it i recommend to use a singleton
-    Console* Debug = Console::Get();
+    console* debug = console::get();
 
-    // Show console, all logging messages will be colored
-    Debug->Show();
+    // show console, all logging messages will be colored
+    debug->show();
 
-    // Output trace message
+    // output trace message
     VI_TRACE("[app] test message (tracing)");
 
-    // Output debug message
+    // output debug message
     VI_DEBUG("[app] test message (debugging)");
 
-    // Output info message
+    // output info message
     VI_INFO("[app] test message (OK)");
 
-    // Output error/warning message
+    // output error/warning message
     VI_WARN("[app] test message (warning)");
 
-    // Output error/fatal/failure message
+    // output error/fatal/failure message
     VI_ERR("[app] test message (error)");
 
-    // Create a progress bar element that can be replaced with any content while maintaining old position
-    uint64_t FastTask = Debug->CaptureElement();
+    // create a progress bar element that can be replaced with any content while maintaining old position
+    uint64_t fast_task = debug->capture_element();
 
-    // Output some test text that is not part of logging system (won't be colored and won't call any log callbacks)
-    Debug->WriteLine("Inline task: hello, world!");
+    // output some test text that is not part of logging system (won't be colored and won't call any log callbacks)
+    debug->write_line("Inline task: hello, world!");
 
-    // Create a second progress bar element
-    uint64_t SlowTask = Debug->CaptureElement();
+    // create a second progress bar element
+    uint64_t slow_task = debug->capture_element();
 
-    // Create a spinner element
-    uint64_t Spinner = Debug->CaptureElement();
+    // create a spinner element
+    uint64_t spinner = debug->capture_element();
 
-    // Emulate work for some time
-    double Progress = 0.0;
-    while (Progress < 100)
+    // emulate work for some time
+    double progress = 0.0;
+    while (progress < 100)
     {
-        // Output a spinning progress bars
-        Debug->SpinningElement(Spinner, "Waiting for tasks to finish...");
-        Debug->SpinningProgressElement(SlowTask, Progress / 100.0, 0.6);
+        // output a spinning progress bars
+        debug->spinning_element(spinner, "Waiting for tasks to finish...");
+        debug->spinning_progress_element(slow_task, progress / 100.0, 0.6);
 
-        double FastProgress = pow(Progress, 1.25);
-        if (FastProgress <= 100.0)
-            Debug->SpinningProgressElement(FastTask, FastProgress / 100.0, 0.6);
+        double fast_progress = pow(progress, 1.25);
+        if (fast_progress <= 100.0)
+            debug->spinning_progress_element(fast_task, fast_progress / 100.0, 0.6);
         else
-            Debug->SpinningElement(FastTask, "Fast side task: awaiting slow side task");
+            debug->spinning_element(fast_task, "Fast side task: awaiting slow side task");
 
-        // Increase progress
-        Progress += 0.75;
+        // increase progress
+        progress += 0.75;
 
-        // Wait to output slower
+        // wait to output slower
         std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        if (Progress / 0.75 == 60)
-            Debug->WriteLine("Side tasks: still processing");
-        else if (Progress / 0.75 == 100)
-            Debug->WriteLine("Side tasks: almost done");
+        if (progress / 0.75 == 60)
+            debug->write_line("Side tasks: still processing");
+        else if (progress / 0.75 == 100)
+            debug->write_line("Side tasks: almost done");
     }
 
-    // Output successful finish status of work
-    Debug->ReplaceElement(FastTask, "Fast side task: OK");
-    Debug->ReplaceElement(SlowTask, "Slow side task: OK");
-    Debug->ReplaceElement(Spinner, "All done");
+    // output successful finish status of work
+    debug->replace_element(fast_task, "Fast side task: OK");
+    debug->replace_element(slow_task, "Slow side task: OK");
+    debug->replace_element(spinner, "All done");
 
-    // Destroy the captured element
-    Debug->FreeElement(FastTask);
-    Debug->FreeElement(SlowTask);
-    Debug->FreeElement(Spinner);
+    // destroy the captured element
+    debug->free_element(fast_task);
+    debug->free_element(slow_task);
+    debug->free_element(spinner);
 
-    // Output execution status
-    Debug->WriteLine("Side tasks: done");
+    // output execution status
+    debug->write_line("Side tasks: done");
 
-    // Tell console to read some input
+    // tell console to read some input
     // we don't really need it but this way
     // we can stop the execution
-    Debug->Read(1);
+    debug->read(1);
 
-    // Release console, it will also clear
+    // release console, it will also clear
     // the singleton
-    Debug->Release();
+    debug->release();
 
-    // Framework supports mixed reference counting,
+    // framework supports mixed reference counting,
     // this way you can simply release objects with
-    // standard delete or you can use AddRef/Release,
+    // standard delete or you can use add_ref/release,
     // depends on your needs, so it is okay-ish to:
-    //     delete Debug;
-    // However note it bypasses reference counter
+    //     delete debug;
+    // however note it bypasses reference counter
     // checks and may lead to use after free.
 
     return 0;
