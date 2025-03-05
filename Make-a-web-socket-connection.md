@@ -5,138 +5,138 @@ You can use [this](https://github.com/PsichiX/simple-websocket-echo-server) webs
 #include <vitex/vitex.h>
 #include <vitex/network/http.h>
 
-using namespace Vitex::Core;
-using namespace Vitex::Network;
+using namespace vitex::core;
+using namespace vitex::network;
 
 int main()
 {
-    Vitex::Runtime Scope;
+    vitex::runtime scope;
     {
-        // Basically, same stuff we did in HTTP request example
-        Console* Debug = Console::Get();
-        Debug->Show();
+        // basically, same stuff we did in http request example
+        console* debug = console::get();
+        debug->show();
 
-        Schedule::Desc Policy = Schedule::Desc(2);
+        schedule::desc policy = schedule::desc(2);
 
-        Schedule* Queue = Schedule::Get();
-        Queue->Start(Policy);
+        schedule* queue = schedule::get();
+        queue->start(policy);
 
-        Coasync<void>([Debug, Queue]() -> Promise<void>
+        coasync<void>([debug, queue]() -> promise<void>
         {
-            // I don't really know any free and online
+            // i don't really know any free and online
             // websocket server that we can connect to,
             // so i suppose that you are running a
             // websocket server locally on 8080 port
-            auto Address = Coawait(DNS::Get()->LookupDeferred("127.0.0.1", "8080", DNSType::Connect));
+            auto address = coawait(dns::get()->lookup_deferred("127.0.0.1", "8080", dns_type::connect));
 
-            // For websockets, it is recommended to
+            // destination websockets, it is recommended to
             // set socket timeout to zero which means
             // no timeout
-            HTTP::Client* Client = new HTTP::Client(0);
-            if (Address && Coawait(Client->ConnectAsync(*Address)))
+            http::client* client = new http::client(0);
+            if (address && coawait(client->connect_async(*address)))
             {
-                // Here we are requesting a websocket context
+                // here we are requesting a websocket context
                 // it will be created if it was not already
-                HTTP::WebSocketFrame* WebSocket = Client->GetWebSocket();
+                http::web_socket_frame* web_socket = client->get_web_socket();
 
-                // Connect() is a callback that will be called
+                // connect() is a callback that will be called
                 // once after successful handshake, these
                 // callback functions are accepting websocket
                 // context, when you are done processing websocket
-                // event, you must call Next() function that will
+                // event, you must call next() function that will
                 // continue to resolve websocket messages
-                WebSocket->Connect = [Debug, Queue](HTTP::WebSocketFrame* Frame)
+                web_socket->connect = [debug, queue](http::web_socket_frame* frame)
                 {
-                    // Connection established, log it
-                    Debug->WriteLine("[ws] connect");
+                    // connection established, log it
+                    debug->write_line("[ws] connect");
 
-                    // Send some data to websocket server
-                    // with text opcode. Note: you can send
+                    // send some data to websocket server
+                    // with text opcode. note: you can send
                     // only one message at a time, there is
                     // no message queue on socket side, but
                     // there actually is a message queue over
                     // websocket, most effective way to send
                     // messages is to send them one by one without
-                    // queuing. Message queue is used only in case
-                    // if Send() function was called twice from different
+                    // queuing. message queue is used only in case
+                    // if send() function was called twice from different
                     // threads
-                    Frame->Send(std::string_view("Hello, world!"), HTTP::WebSocketOp::Text, [](HTTP::WebSocketFrame* Frame)
+                    frame->send(std::string_view("Hello, world!"), http::web_socket_op::text, [](http::web_socket_frame* frame)
                     {
-                        // Call Next() as soon as we are
+                        // call next() as soon as we are
                         // done processing this event
-                        Frame->Next();
+                        frame->next();
                     });
                 };
 
-                // Disconnect() is a callback that will be called
+                // disconnect() is a callback that will be called
                 // once after one of parties requested close or reset
-                WebSocket->Disconnect = [Debug, Queue, Client](HTTP::WebSocketFrame* Frame)
+                web_socket->disconnect = [debug, queue, client](http::web_socket_frame* frame)
                 {
-                    // Disconnect was requested, log it
-                    Debug->WriteLine("[ws] disconnect");
+                    // disconnect was requested, log it
+                    debug->write_line("[ws] disconnect");
 
-                    // Process next action
-                    Frame->Next();
+                    // process next action
+                    frame->next();
                 };
 
-                // Receive() is a callback that will be called every time we
+                // receive() is a callback that will be called every time we
                 // receive a message (text, binary, continue, close, ping or pong),
                 // callback returns boolean that when true indicates that call will
-                // be handled fully by user including Next() initiation otherwise if
+                // be handled fully by user including next() initiation otherwise if
                 // we return false, then opcode will be handled automatically including
-                // call to Next() and, if needed, some specific response actions
-                WebSocket->Receive = [Debug](HTTP::WebSocketFrame* Frame, HTTP::WebSocketOp Opcode, const std::string_view& Buffer)
+                // call to next() and, if needed, some specific response actions
+                web_socket->receive = [debug](http::web_socket_frame* frame, http::web_socket_op opcode, const std::string_view& buffer)
                 {
-                    // Check if we have received binary or text payload
-                    if (Opcode != HTTP::WebSocketOp::Binary && Opcode != HTTP::WebSocketOp::Text)
+                    // check if we have received binary or text payload
+                    if (opcode != http::web_socket_op::binary && opcode != http::web_socket_op::text)
                         return false;
 
-                    // We have received some message, log it
-                    Debug->fWriteLine("[ws-msg] %.*s", (int)Buffer.size(), Buffer.data());
+                    // we have received some message, log it
+                    debug->fwrite_line("[ws-msg] %.*s", (int)buffer.size(), buffer.data());
 
-                    // Process next action
-                    Frame->Next();
+                    // process next action
+                    frame->next();
                     return true;
                 };
 
-                // Assign URI that we should use for
+                // assign URI that we should use for
                 // websocket connection
-                HTTP::RequestFrame Request;
-                Request.Location.assign("/");
+                http::request_frame request;
+                request.location.assign("/");
 
-                // Request upgrade, this function returns
+                // request upgrade, this function returns
                 // async boolean that will be resolved after
                 // websocket connection is finished which means
                 // that function result can be pending for hours
                 // or it can return immediately (in case of error,
-                // for example). In this example, graceful shutdown
+                // for example). in this example, graceful shutdown
                 // will be initiated only if websocket server wants
                 // a shutdown
-                if (!Coawait(Client->Upgrade(std::move(Request))))
-                    Debug->WriteLine("[err] cannot make websocket handshake");
+                if (!coawait(client->upgrade(std::move(request))))
+                    debug->write_line("[err] cannot make websocket handshake");
             }
             else
-                Debug->WriteLine("[err] cannot connect to host");
+                debug->write_line("[err] cannot connect to host");
 
-            // Close websocket connection
-            Coawait(Client->Disconnect());
+            // close websocket connection
+            coawait(client->disconnect());
 
-            // If you will to reuse this connection for
-            // HTTP requests (non-websocket) then you must
-            // call Downgrade() to release websocket context,
-            // otherwise Release() will destroy it (if any)
-            Client->Release();
+            // if you will to reuse this connection for
+            // http requests (non-websocket) then you must
+            // call downgrade() to release websocket context,
+            // otherwise release() will destroy it (if any)
+            client->release();
 
-            // Stop processing tasks
-            Queue->Stop();
+            // stop processing tasks
+            queue->stop();
         });
 
-        while (Queue->IsActive())
+        while (queue->is_active())
             std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
-        Queue->Release();
-        Debug->Read(1);
-        Debug->Release();
+        queue->release();
+        debug->read(1);
+        debug->release();
     }
     return 0;
 }
