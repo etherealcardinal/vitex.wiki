@@ -17,96 +17,96 @@ Vitex also has 1 built-in local allocator:
 This program shows how to use memory allocators:
 
 ```cpp
-// This header file includes only library init/deinit and core module
+// this header file includes only library init/deinit and core module
 #include <vitex/vitex.h>
 
-using namespace Vitex::Core;
+using namespace vitex::core;
 
 int main()
 {
-    Vitex::Runtime Scope;
-    /* Global allocator */
+    vitex::runtime scope;
+    /* global allocator */
     {
-        /* C-style allocations */
-        char* Buffer1 = Memory::Allocate<char>(sizeof(char) * 16); // Allocate 16 bytes of type char
-        Memory::Deallocate(Buffer1); // Deallocate 16 bytes of type char
+        /* c-style allocations */
+        char* buffer1 = memory::allocate<char>(sizeof(char) * 16); // allocate 16 bytes of type char
+        memory::deallocate(buffer1); // deallocate 16 bytes of type char
 
-        /* Object allocations */
-        std::string* Buffer2 = Memory::New<std::string>();
-        Memory::Delete(Buffer2);
+        /* object allocations */
+        std::string* buffer2 = memory::init<std::string>();
+        memory::deinit(buffer2);
 
-        /* Reference allocations */
-        FileStream* Stream = new FileStream();
-        Stream->Release(); // Release if no references are left
+        /* reference allocations */
+        file_stream* stream = new file_stream();
+        stream->release(); // release if no references are left
 
         /*
-            Standard allocator replacement:
+            standard allocator replacement:
             some standard container types are aliased with custom allocator,
             if VI_ALLOCATOR is enabled then everything that this container
-            will allocate would go through Memory::Allocate/Free
+            will allocate would go through memory::allocate/free
         */
-        Vector<char> Data1; // This could be an alias to std::vector
-        Data1.reserve(64);
+        vector<char> data1; // this could be an alias to std::vector
+        data1.reserve(64);
     }
 
     /*
-        Local allocator
+        local allocator
 
-        Basically it works absolutely the same way as global
-        allocator. Local allocator uses global allocator to
-        allocate/deallocate memory. It does not use any
+        basically it works absolutely the same way as global
+        allocator. local allocator uses global allocator to
+        allocate/deallocate memory. it does not use any
         synchronization primitives and does not actually
-        free any memory, only allocates. Memory that it
+        free any memory, only allocates. memory that it
         has allocated should be used only in some specific
-        scope without any contention. Average performance
+        scope without any contention. average performance
         advantage is about 10x over general purpose allocator
         meaning less than 4ns compared to 40ns malloc speed.
     */
     {
-        /* Create a local allocator with 1024 bytes of preallocated storage */
-        Allocators::LinearAllocator Allocator(1024);
+        /* create a local allocator with 1024 bytes of preallocated storage */
+        allocators::linear_allocator allocator(1024);
 
-        size_t Iterations = 0;
-        while (Iterations++ < 16)
+        size_t iterations = 0;
+        while (iterations++ < 16)
         {
-            UAlloc<Allocators::LinearAllocator> Unique(Allocator); // Bind local allocator to current scope
-            /* We can allocate more memory than allocator has, it will restructure internal buffers accordingly */
-            char* Buffer = Memory::Allocate<char>(sizeof(char) * 1024 * 16);
-            Memory::Deallocate(Buffer);
+            ualloc<allocators::linear_allocator> unique(allocator); // bind local allocator to current scope
+            /* we can allocate more memory than allocator has, it will restructure internal buffers accordingly */
+            char* buffer = memory::allocate<char>(sizeof(char) * 1024 * 16);
+            memory::deallocate(buffer);
 
             /*
-                After the end of UAlloc scope it will reset the local allocator and shrink internal buffers from
+                after the end of ualloc scope it will reset the local allocator and shrink internal buffers from
                 multiple memory chunks to single big chunk if needed
             */
         }
 
-        // Allocator will free internal buffers here
+        // allocator will free internal buffers here
     }
 
     /*
-        References
+        references
 
-        Most of the classes inherit from Reference<> template class
+        most of the classes inherit from reference<> template class
         which includes 32 bit atomic reference counter and flag used
-        mostly by scripting VM however it is also used in native code
-        quite a lot. By design it is a class created by heap allocations
+        mostly by scripting vm however it is also used in native code
+        quite a lot. by design it is a class created by heap allocations
         however you may use most ref classes as stack allocated objects,
         these references support standard copy and move operations
         however their atomic counters and flags will be unaffected.
     */
     {
-        /* Reference heap allocations */
-        FileStream* Stream1 = new FileStream();
-        FileStream* Stream2 = new FileStream();
-        FileStream* Stream3 = new FileStream();
-        Memory::Release(Stream1); // Check if not null, then release and make nullptr if no references are left
-        Stream2->AddRef(); // Add a reference to this object
-        Stream2->Release(); // Release a reference to this object
-        Stream2->Release(); // Release if no references are left
-        delete Stream3; // Release always (unsafe)
+        /* reference heap allocations */
+        file_stream* stream1 = new file_stream();
+        file_stream* stream2 = new file_stream();
+        file_stream* stream3 = new file_stream();
+        memory::release(stream1); // check if not null, then release and make nullptr if no references are left
+        stream2->add_ref(); // add a reference to this object
+        stream2->release(); // release a reference to this object
+        stream2->release(); // release if no references are left
+        delete stream3; // release always (unsafe)
 
-        /* Reference stack allocations */
-        FileStream Stream4;
+        /* reference stack allocations */
+        file_stream stream4;
     }
     return 0;
 }
