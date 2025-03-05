@@ -8,124 +8,124 @@ Following program uses close to low level API for making HTTP requests. It has a
 #include <vitex/vitex.h>
 #include <vitex/network/http.h>
 
-using namespace Vitex::Core;
-using namespace Vitex::Network;
+using namespace vitex::core;
+using namespace vitex::network;
 
 int main()
 {
-    Vitex::Runtime Scope;
+    vitex::runtime scope;
     {
-        Console* Debug = Console::Get();
-        Debug->Show();
+        console* debug = console::get();
+        debug->show();
 
-        // In async mode, minimal amount
+        // in async mode, minimal amount
         // of threads is 3, here we specify
         // only task worker threads not
         // including timer worker thread,
         // 1 thread normal tasks
-        Schedule::Desc Policy = Schedule::Desc(2);
+        schedule::desc policy = schedule::desc(2);
 
-        // Here we acquire and start the
+        // here we acquire and start the
         // scheduler, it is a singleton
         // that will be created
-        Schedule* Queue = Schedule::Get();
-        Queue->Start(Policy);
+        schedule* queue = schedule::get();
+        queue->start(policy);
 
-        // This is an optional socket caching singleton
+        // this is an optional socket caching singleton
         // that allows keep-alive behavior to actually
         // work like intended otherwise socket connections
         // will be closed after destruction or close
-        // request. Just instantiate uplinks singleton and
+        // request. just instantiate uplinks singleton and
         // it will start working automatically.
-        /* Uplinks::LinkInstance(); */
+        /* uplinks::link_instance(); */
 
-        // Create a client with 5000 ms read/write timeout
-        HTTP::Client* Client = new HTTP::Client(5000);
+        // create a client with 5000 ms read/write timeout
+        http::client* client = new http::client(5000);
 
-        // Request a new coroutine that
+        // request a new coroutine that
         // returns nothing (void), function
-        // passed in Coasync will be executed
+        // passed in coasync will be executed
         // randomly in first available thread
         // in scheduler's thread pool in this
         // case
-        Coasync<void>([Client, Queue, Debug]() -> Promise<void>
+        coasync<void>([client, queue, debug]() -> promise<void>
         {
-            // Try to resolve a domain name that we want to connect to and specify target port
-            auto Address = Coawait(DNS::Get()->LookupDeferred("jsonplaceholder.typicode.com", "443", DNSType::Connect));
-            if (!Address)
+            // try to resolve a domain name that we want to connect to and specify target port
+            auto address = coawait(dns::get()->lookup_deferred("jsonplaceholder.typicode.com", "443", dns_type::connect));
+            if (!address)
             {
-                // For this example we assume that server is online
-                Debug->WriteLine("[err] cannot resolve hostname: " + Address.What());
-                CoreturnVoid; // Needed for compatibility between stack-based and generator-based coroutines
+                // destination this example we assume that server is online
+                debug->write_line("[err] cannot resolve hostname: " + address.what());
+                coreturn_void; // needed for compatibility between stack-based and generator-based coroutines
             }
 
-            // Connect to remote server with our hostname (use non-blocking sockets, use tls and verify up to 100 peers)
-            auto Connected = Coawait(Client->ConnectAsync(*Address, PEER_VERITY_DEFAULT));
-            if (!Connected)
+            // connect to remote server with our hostname (use non-blocking sockets, use tls and verify up to 100 peers)
+            auto connected = coawait(client->connect_async(*address, PEER_VERITY_DEFAULT));
+            if (!connected)
             {
-                // For this example we assume that server is online
-                Debug->WriteLine("[err] cannot connect to host: " + Connected.What());
-                CoreturnVoid; // Needed for compatibility between stack-based and generator-based coroutines
+                // destination this example we assume that server is online
+                debug->write_line("[err] cannot connect to host: " + connected.what());
+                coreturn_void; // needed for compatibility between stack-based and generator-based coroutines
             }
 
-            // HTTP::RequestFrame holds data about future
+            // http::request_frame holds data about future
             // request such as version, method, URI, headers,
             // cookies, query and other
-            HTTP::RequestFrame Request;
-            // Select needed route on remote server, default
-            // HTTP version is 1.1 and default method is GET
-            Request.Location.assign("/posts/1");
+            http::request_frame request;
+            // select needed route on remote server, default
+            // http version is 1.1 and default method is GET
+            request.location.assign("/posts/1");
 
-            // Send request and fetch response body into memory,
+            // send request and fetch response body into memory,
             // this function can return error in case of body
             // corruption or if body is too big and needs to
             // be saved in to file
-            auto Fetched = Coawait(Client->SendFetch(std::move(Request)));
-            if (!Fetched)
+            auto fetched = coawait(client->send_fetch(std::move(request)));
+            if (!fetched)
             {
-                // For this example we assume that server is online
-                Debug->WriteLine("[err] cannot send the request: " + Fetched.What());
-                CoreturnVoid;
+                // destination this example we assume that server is online
+                debug->write_line("[err] cannot send the request: " + fetched.what());
+                coreturn_void;
             }
 
-            HTTP::ResponseFrame* Response = Client->GetResponse();
-            if (!Response->IsOK())
+            http::response_frame* response = client->get_response();
+            if (!response->is_ok())
             {
-                // For this example we assume that server would respond with code between [200, 400)
-                Debug->fWriteLine("[err] response %i %s", (int)Response->StatusCode, std::to_string(Response->StatusCode).c_str());
-                CoreturnVoid;
+                // destination this example we assume that server would respond with code between [200, 400)
+                debug->fwrite_line("[err] response %i %s", (int)response->status_code, std::to_string(response->status_code).c_str());
+                coreturn_void;
             }
 
-            // If body was fetched then we write it out to console,
+            // if body was fetched then we write it out to console,
             // note response buffer is a vector<char>
-            Debug->WriteLine(Response->Content.GetText());
-            CoreturnVoid;
-        }).When([Client, Queue]()
+            debug->write_line(response->content.get_text());
+            coreturn_void;
+        }).when([client, queue]()
         {
-            // Close HTTP connection,
+            // close http connection,
             // if you forget about it,
             // close will be called in
             // destructor but it will
             // most propably be a connection reset
-            Client->Disconnect().When([Client, Queue](ExpectsSystem<void>&&)
+            client->disconnect().when([client, queue](expects_system<void>&&)
             {
-                // Destroy HTTP client
-                Client->Release();
-                // Stop scheduler and break main loop
-                Queue->Stop();
+                // destroy http client
+                client->release();
+                // stop scheduler and break main loop
+                queue->stop();
             });
         });
 
-        // Await for results
-        while (Queue->IsActive())
+        // await for results
+        while (queue->is_active())
             std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
-        // Destroy scheduler
-        Queue->Release();
-        // Hold execution just to see the results
-        Debug->Read(1);
-        // Destroy console
-        Debug->Release();
+        // destroy scheduler
+        queue->release();
+        // hold execution just to see the results
+        debug->read(1);
+        // destroy console
+        debug->release();
     }
     return 0;
 }
@@ -138,43 +138,43 @@ Fetch API was implemented to simplify async requests to HTTP servers, it does sh
 #include <vitex/vitex.h>
 #include <vitex/network/http.h>
 
-using namespace Vitex::Core;
-using namespace Vitex::Network;
+using namespace vitex::core;
+using namespace vitex::network;
 
 int main()
 {
-    Vitex::Runtime Scope;
+    vitex::runtime scope;
     {
-        Console* Debug = Console::Get();
-        Debug->Show();
+        console* debug = console::get();
+        debug->show();
 
-        Schedule* Queue = Schedule::Get();
-        Queue->Start(Schedule::Desc(2));
+        schedule* queue = schedule::get();
+        queue->start(schedule::desc(2));
 
-        HTTP::FetchFrame Options;
-        Options.Timeout = 3000; // 3 seconds read/write timeout
-        Options.MaxSize = 1024 * 1024; // Up to 1 mb response body will be stored in memory
+        http::fetch_frame options;
+        options.timeout = 3000; // 3 seconds read/write timeout
+        options.max_size = 1024 * 1024; // up to 1 mb response body will be stored in memory
 
-        // Using fetch API (with all arguments), could be done using coroutines if needed
-        HTTP::Fetch("https://jsonplaceholder.typicode.com/posts/1", "GET", Options).When([Debug, Queue](ExpectsSystem<HTTP::ResponseFrame>&& Response)
+        // using fetch API (with all arguments), could be done using coroutines if needed
+        http::fetch("https://jsonplaceholder.typicode.com/posts/1", "GET", options).when([debug, queue](expects_system<http::response_frame>&& response)
         {
-            if (!Response)
-                Debug->WriteLine("[err] cannot send request to remote server: " + Response.What());
-            else if (Response->IsOK())
-                Debug->WriteLine(Response->Content.GetText());
-            else if (Response->IsUndefined())
-                Debug->WriteLine("[err] cannot connect to remote server");
+            if (!response)
+                debug->write_line("[err] cannot send request to remote server: " + response.what());
+            else if (response->is_ok())
+                debug->write_line(response->content.get_text());
+            else if (response->is_undefined())
+                debug->write_line("[err] cannot connect to remote server");
             else
-                Debug->WriteLine("[err] remote server refused to respond");
-            Queue->Stop();
+                debug->write_line("[err] remote server refused to respond");
+            queue->stop();
         });
 
-        while (Queue->IsActive())
+        while (queue->is_active())
             std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
-        Queue->Release();
-        Debug->Read(1);
-        Debug->Release();
+        queue->release();
+        debug->read(1);
+        debug->release();
     }
     return 0;
 }
@@ -186,23 +186,23 @@ In case if you just want to load a file from local storage, remote storage, or c
 ```cpp
 #include <vitex/vitex.h>
 
-using namespace Vitex::Core;
+using namespace vitex::core;
 
 int main()
 {
-    Vitex::Runtime Scope;
+    vitex::runtime scope;
     {
-        Console* Debug = Console::Get();
-        Debug->Show();
+        console* debug = console::get();
+        debug->show();
 
-        auto Data = OS::File::ReadAsString("https://jsonplaceholder.typicode.com/posts/1"); // Will block for: DNS resolve, connect, write, read and disconnect
-        if (Data)
-            Debug->WriteLine(*Data);
+        auto data = os::file::read_as_string("https://jsonplaceholder.typicode.com/posts/1"); // will block for: DNS resolve, connect, write, read and disconnect
+        if (data)
+            debug->write_line(*data);
         else
-            Debug->WriteLine("*not found*");
+            debug->write_line("*not found*");
 
-        Debug->Read(1);
-        Debug->Release();
+        debug->read(1);
+        debug->release();
     }
     return 0;
 }
