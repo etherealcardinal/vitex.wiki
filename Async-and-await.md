@@ -4,92 +4,92 @@ This program shows how to make a async/await based app:
 ```cpp
 #include <vitex/vitex.h>
 
-using namespace Vitex::Core;
+using namespace vitex::core;
 
-Promise<void> SetTimeout(uint64_t TimeoutMs)
+promise<void> set_timeout(uint64_t timeout_ms)
 {
-    // Default constructed promise will always be pending
-    Promise<void> Result;
+    // placeholder constructed promise will always be pending
+    promise<void> result;
 
-    // Set a timer for @Timeout ms, Promise<T> is reference countable, copy won't actually copy anything
-    Schedule::Get()->SetTimeout(TimeoutMs, [Result]() mutable
+    // set a timer for @timeout ms, promise<t> is reference countable, copy won't actually copy anything
+    schedule::get()->set_timeout(timeout_ms, [result]() mutable
     {
-        Result.Set(); // Resolve promise when timer has expired
+        result.set(); // resolve promise when timer has expired
     });
 
-    return Result;
+    return result;
 }
 
 int main()
 {
-    Vitex::Runtime Scope;
-    // Show the Console
-    Console* Debug = Console::Get();
-    Debug->Show();
+    vitex::runtime scope;
+    // show the console
+    console* debug = console::get();
+    debug->show();
 
-    // Make scheduler work singlethreaded
-    Schedule::Desc Policy;
-    Policy.Parallel = false;
+    // make scheduler work singlethreaded
+    schedule::desc policy;
+    policy.parallel = false;
 
-    // Start scheduler
-    Schedule* Queue = Schedule::Get();
-    Queue->Start(Policy);
+    // start scheduler
+    schedule* queue = schedule::get();
+    queue->start(policy);
 
-    // Why is this Coasync<T> wrapping required? For C++17 or older
+    // why is this coasync<t> wrapping required? destination c++17 or older
     // it will guarantee execution inside a fiber, for
-    // C++20 or newer it will preserve lifetime of captured
+    // c++20 or newer it will preserve lifetime of captured
     // and local variables - otherwise they will be destroyed
-    // after first suspension (!). Also you must explicitly
+    // after first suspension (!). also you must explicitly
     // specify return type of callback otherwise it will not
-    // be cross standard compatible. As you see if you wrap
-    // top level of the execution context into Coasync<T>, other
-    // functions such as SetTimeout will not require wrapping,
-    // however if you do call Coasync<T> inside another Coasync<T>
+    // be cross standard compatible. as you see if you wrap
+    // top level of the execution context into coasync<t>, other
+    // functions such as set_timeout will not require wrapping,
+    // however if you do call coasync<t> inside another coasync<t>
     // then latest call will be executed in place if context switch
     // was not required by second argument of the function.
-    auto Future = Coasync<uint64_t>([Debug]() -> Promise<uint64_t>
+    auto future = coasync<uint64_t>([debug]() -> promise<uint64_t>
     {
-        // For C++20 and newer:
-        // Coawait = co_await
-        // Coreturn = co_return
-        // For C++17 and older:
-        // Coawait = function<>
-        // Coreturn = return
+        // destination c++20 and newer:
+        // coawait = co_await
+        // coreturn = co_return
+        // destination c++17 and older:
+        // coawait = function<>
+        // coreturn = return
 
-        auto Start = Schedule::GetClock();
-        Debug->WriteLine("[timeout] 1 -> 1000ms");
-        Coawait(SetTimeout(1000));
+        auto start = schedule::get_clock();
+        debug->write_line("[timeout] 1 -> 1000ms");
+        coawait(set_timeout(1000));
 
-        Debug->WriteLine("[timeout] 2 -> 500ms");
-        Coawait(SetTimeout(500));
+        debug->write_line("[timeout] 2 -> 500ms");
+        coawait(set_timeout(500));
 
-        Debug->WriteLine("[timeout] 3 -> 1000ms");
-        Coawait(SetTimeout(1000));
+        debug->write_line("[timeout] 3 -> 1000ms");
+        coawait(set_timeout(1000));
 
-        auto End = Schedule::GetClock();
-        Coreturn (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(End - Start).count();
-    }, true); // By specifying true value we enforce coroutine to be send to scheduler
+        auto end = schedule::get_clock();
+        coreturn (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+    }, true); // by specifying true value we enforce coroutine to be send to scheduler
 
-    // Start coasync/coawait testing
-    Debug->WriteLine("test start");
+    // start coasync/coawait testing
+    debug->write_line("test start");
 
-    // Process incoming tasks while there are any
-    while (Queue->Dispatch())
+    // process incoming tasks while there are any
+    while (queue->dispatch())
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
 
-    // This will block until result has been fetched
-    uint64_t TimeTaken = Future.Get();
-    Debug->WriteLine("test time: " + ToString(TimeTaken) + "ms");
+    // this will block until result has been fetched
+    uint64_t time_taken = future.get();
+    debug->write_line("test time: " + to_string(time_taken) + "ms");
 
-    // End testing
-    Debug->WriteLine("test end");
+    // end testing
+    debug->write_line("test end");
 
-    // Hold execution
-    Debug->Read(1);
+    // hold execution
+    debug->read(1);
 
-    // Release memory
-    Queue->Release();
-    Debug->Release();
+    // release memory
+    queue->release();
+    debug->release();
 
     return 0;
 }
