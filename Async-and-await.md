@@ -35,7 +35,7 @@ int main()
     schedule* queue = schedule::get();
     queue->start(policy);
 
-    // why is this coasync<t> wrapping required? For c++17 or older
+    // why is this coasync<t> wrapping required? for c++17 or older
     // it will guarantee execution inside a fiber, for
     // c++20 or newer it will preserve lifetime of captured
     // and local variables - otherwise they will be destroyed
@@ -49,10 +49,10 @@ int main()
     // was not required by second argument of the function.
     auto future = coasync<uint64_t>([debug]() -> promise<uint64_t>
     {
-        // destination c++20 and newer:
+        // for c++20 and newer:
         // coawait = co_await
         // coreturn = co_return
-        // destination c++17 and older:
+        // for c++17 and older:
         // coawait = function<>
         // coreturn = return
 
