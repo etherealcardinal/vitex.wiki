@@ -22,7 +22,7 @@ int main()
         int32_t num3 = from_string<int32_t>("3").expect("int32 parsing error"); // rust-like expect()
         printf("num (3): %i\n", num3);
 
-        int32_t num4 = from_string<int32_t>("4").otherwise(0); // get stored value or other value
+        int32_t num4 = from_string<int32_t>("4").or_else(0); // get stored value or other value
         printf("num (4): %i\n", num4);
 
         auto num5 = from_string<int32_t>("invalid"); // will store failure
