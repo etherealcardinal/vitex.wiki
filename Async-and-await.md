@@ -35,7 +35,7 @@ int main()
     schedule* queue = schedule::get();
     queue->start(policy);
 
-    // why is this coasync<t> wrapping required? destination c++17 or older
+    // why is this coasync<t> wrapping required? For c++17 or older
     // it will guarantee execution inside a fiber, for
     // c++20 or newer it will preserve lifetime of captured
     // and local variables - otherwise they will be destroyed
