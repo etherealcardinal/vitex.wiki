@@ -29,7 +29,7 @@ int main()
             // websocket server locally on 8080 port
             auto address = coawait(dns::get()->lookup_deferred("127.0.0.1", "8080", dns_type::connect));
 
-            // destination websockets, it is recommended to
+            // for websockets, it is recommended to
             // set socket timeout to zero which means
             // no timeout
             http::client* client = new http::client(0);
