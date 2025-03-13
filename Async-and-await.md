@@ -8,7 +8,7 @@ using namespace vitex::core;
 
 promise<void> set_timeout(uint64_t timeout_ms)
 {
-    // placeholder constructed promise will always be pending
+    // default constructed promise will always be pending
     promise<void> result;
 
     // set a timer for @timeout ms, promise<t> is reference countable, copy won't actually copy anything
